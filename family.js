@@ -48,7 +48,7 @@ function readPlayers(data){
 function syncScreenMode(){
   const mode=saved.screenMode||'auto';
   const coarse=window.matchMedia?.('(pointer: coarse)').matches||false;
-  const face=mode==='face'||(mode==='auto'&&coarse&&window.innerWidth<=760);
+  const face=mode==='face'||(mode==='auto'&&(coarse||window.innerHeight<=540||window.innerWidth<=960));
   document.body.classList.toggle('screen-face',face);
   document.body.classList.toggle('screen-side',!face);
 }
@@ -75,6 +75,12 @@ function settingsContent(){
     ${[['auto','تلقائي','حسب الجهاز'],['face','وجهاً لوجه','1 و3 مقابل 2 و4'],['side','جنباً إلى جنب','يمين ويسار']].map(([id,label,desc])=>
       `<button data-action="screen-mode" data-id="${id}" aria-pressed="${mode===id}" class="${mode===id?'selected':''}"><strong>${label}</strong><small>${desc}</small></button>`).join('')}
     </div><p class="setting-help">في وضع وجهاً لوجه يدور نصف الشاشة العلوي ليقرأه اللاعب المقابل.</p>
+    <h3>تخصيص أزرار الجوال</h3>
+    <div class="touch-edit-actions">
+      <button type="button" class="primary" data-action="open-touch-editor">تخصيص أماكن التحكم</button>
+      <button type="button" class="secondary" data-action="reset-touch-layout">إرجاع الافتراضي</button>
+    </div>
+    <p class="setting-help">اسحب عصا التحكم أو الزر الثاني لكل لاعب بحرّية داخل منطقته الملوّنة دون تجاوز حدودها.</p>
     <details class="how-to"><summary>كيف تلعب؟</summary>
       <ol><li>أدخل اسم كل لاعب.</li><li>اختر كأساً وطريقة ترتيب الألعاب.</li>
       <li>يفوز في كل لعبة صاحب النقاط الأعلى.</li><li>احسم الكأس وفق نقاط البطولة أو عدد الانتصارات الذي تختاره.</li></ol>

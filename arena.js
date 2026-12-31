@@ -707,6 +707,22 @@ function arenaTouchOverlayHTML(slots, gameId){
     ${humans.map((s,k)=>{
       const [c1]=playerColors(s.i);
       const pos=corners[k%4];
+      const custom = (!oneBtn && arena.touchLayout && arena.touchLayout[s.i]) || null;
+      const actLabel = gameId==='run'?'قفز':(gameId==='tanks'?'إطلاق':'اندفاع');
+      if(custom && custom.joy && custom.act){
+        const q = touchQuadrantBounds(k%4);
+        const jL = ((q.x0 + custom.joy.x * (q.x1 - q.x0)) * 100).toFixed(2);
+        const jT = ((q.y0 + custom.joy.y * (q.y1 - q.y0)) * 100).toFixed(2);
+        const aL = ((q.x0 + custom.act.x * (q.x1 - q.x0)) * 100).toFixed(2);
+        const aT = ((q.y0 + custom.act.y * (q.y1 - q.y0)) * 100).toFixed(2);
+        return `<div class="at-custom-wrap" data-at-player="${s.i}" style="--pc:${c1}">
+          <div class="at-joy-zone at-custom-joy" data-at-joy="${s.i}" style="left:${jL}%;top:${jT}%">
+            <span class="at-tag">${esc(s.name)}</span>
+            <div class="at-joy-ring"><div class="at-joy-knob"></div></div>
+          </div>
+          <button type="button" class="at-act-btn at-custom-act" data-at-act="${s.i}" style="left:${aL}%;top:${aT}%">${actLabel}</button>
+        </div>`;
+      }
       return `<div class="at-corner ${pos}" data-at-player="${s.i}" style="--pc:${c1}">
         ${oneBtn
           ? `<button type="button" class="at-big-tap" data-at-act="${s.i}"><span>${esc(s.name)}</span><b>اضغط!</b></button>`
@@ -714,7 +730,7 @@ function arenaTouchOverlayHTML(slots, gameId){
                <span class="at-tag">${esc(s.name)}</span>
                <div class="at-joy-ring"><div class="at-joy-knob"></div></div>
              </div>
-             <button type="button" class="at-act-btn" data-at-act="${s.i}">${gameId==='run'?'قفز':(gameId==='tanks'?'إطلاق':'اندفاع')}</button>`}
+             <button type="button" class="at-act-btn" data-at-act="${s.i}">${actLabel}</button>`}
       </div>`;
     }).join('')}
   </div>
@@ -814,4 +830,143 @@ function mergeArenaTouchInputs(inps, slots){
     pad.prevA = pad.a;
     pad.prevU = pad.y < -0.48;
   }
+}
+
+/* === v15: Per-player Mobile Touch Control Position Editor (clamped per quadrant) === */
+function touchQuadrantBounds(k){
+  // k=0: bottom-right (P1), k=1: bottom-left (P2), k=2: top-right (P3), k=3: top-left (P4)
+  if(k===0) return {x0:0.5, x1:1, y0:0.5, y1:1, name:'أسفل يمين'};
+  if(k===1) return {x0:0, x1:0.5, y0:0.5, y1:1, name:'أسفل يسار'};
+  if(k===2) return {x0:0.5, x1:1, y0:0, y1:0.5, name:'أعلى يمين'};
+  return {x0:0, x1:0.5, y0:0, y1:0.5, name:'أعلى يسار'};
+}
+function defaultTouchLayout(){
+  return [
+    { joy:{x:0.74, y:0.68}, act:{x:0.34, y:0.68} }, // P1 bottom-right
+    { joy:{x:0.26, y:0.68}, act:{x:0.66, y:0.68} }, // P2 bottom-left
+    { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} }, // P3 top-right
+    { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }  // P4 top-left
+  ];
+}
+function getTouchLayoutCopy(){
+  const base = defaultTouchLayout();
+  if(Array.isArray(arena.touchLayout) && arena.touchLayout.length===4){
+    return arena.touchLayout.map((item,i)=>({
+      joy: (item&&item.joy&&Number.isFinite(item.joy.x)&&Number.isFinite(item.joy.y)) ? {x:item.joy.x,y:item.joy.y} : {...base[i].joy},
+      act: (item&&item.act&&Number.isFinite(item.act.x)&&Number.isFinite(item.act.y)) ? {x:item.act.x,y:item.act.y} : {...base[i].act}
+    }));
+  }
+  return base;
+}
+function resetTouchLayout(){
+  delete arena.touchLayout;
+  saveArena();
+  toast('تم إرجاع أماكن التحكم إلى الوضع الافتراضي');
+}
+function clampInQuadrantNorm(k, nx, ny, elemW, elemH, stageW, stageH){
+  const q = touchQuadrantBounds(k);
+  const pad = 6;
+  const qw = Math.max(1, (q.x1 - q.x0) * stageW);
+  const qh = Math.max(1, (q.y1 - q.y0) * stageH);
+  const minX = Math.min(0.49, (elemW / 2 + pad) / qw);
+  const maxX = Math.max(0.51, 1 - (elemW / 2 + pad) / qw);
+  const minY = Math.min(0.49, (elemH / 2 + pad) / qh);
+  const maxY = Math.max(0.51, 1 - (elemH / 2 + pad) / qh);
+  return {
+    x: Math.max(minX, Math.min(maxX, nx)),
+    y: Math.max(minY, Math.min(maxY, ny))
+  };
+}
+function openTouchEditor(){
+  closeModal();
+  const prev = document.getElementById('touchEditorOverlay');
+  if(prev) prev.remove();
+  const draft = getTouchLayoutCopy();
+  const names = (typeof saved!=='undefined' && Array.isArray(saved.names) && saved.names.length===4)
+    ? saved.names : ['لاعب 1','لاعب 2','لاعب 3','لاعب 4'];
+  const el = document.createElement('div');
+  el.id = 'touchEditorOverlay';
+  el.className = 'touch-editor-overlay';
+  el.innerHTML = `
+    <div class="te-bar">
+      <div class="te-title">🎮 تخصيص أماكن التحكم للجوال <small>اسحب كل عصا وزر داخل حدود لاعبه فقط</small></div>
+      <div class="te-btns">
+        <button type="button" class="secondary" id="teResetBtn">إرجاع الافتراضي</button>
+        <button type="button" class="secondary" id="teCancelBtn">إلغاء</button>
+        <button type="button" class="primary" id="teSaveBtn">حفظ المواضع</button>
+      </div>
+    </div>
+    <div class="te-stage" id="teStage">
+      ${[0,1,2,3].map(k=>{
+        const q = touchQuadrantBounds(k);
+        const [c1] = playerColors(k);
+        const styleQ = `left:${q.x0*100}%;top:${q.y0*100}%;width:${(q.x1-q.x0)*100}%;height:${(q.y1-q.y0)*100}%;--pc:${c1}`;
+        const j = draft[k].joy, a = draft[k].act;
+        return `<div class="te-quad" data-q="${k}" style="${styleQ}">
+          <span class="te-q-label">${esc(names[k]||('لاعب '+(k+1)))} · ${q.name}</span>
+          <div class="te-item te-joy" data-te-player="${k}" data-te-part="joy" style="left:${j.x*100}%;top:${j.y*100}%">
+            <div class="te-joy-ring"><div class="te-joy-knob"></div></div>
+            <small>عصا</small>
+          </div>
+          <div class="te-item te-act" data-te-player="${k}" data-te-part="act" style="left:${a.x*100}%;top:${a.y*100}%">
+            <span>اندفاع</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.body.appendChild(el);
+  const stage = document.getElementById('teStage');
+
+  el.querySelectorAll('.te-item').forEach(item=>{
+    const k = Number(item.dataset.tePlayer);
+    const part = item.dataset.tePart;
+    const quad = item.closest('.te-quad');
+    let pid = null;
+    item.addEventListener('pointerdown', e=>{
+      e.preventDefault();
+      pid = e.pointerId;
+      item.classList.add('dragging');
+      try{item.setPointerCapture(e.pointerId);}catch{}
+    });
+    item.addEventListener('pointermove', e=>{
+      if(pid !== e.pointerId) return;
+      e.preventDefault();
+      const qr = quad.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      const rawX = (e.clientX - qr.left) / Math.max(1, qr.width);
+      const rawY = (e.clientY - qr.top) / Math.max(1, qr.height);
+      const clamped = clampInQuadrantNorm(k, rawX, rawY, item.offsetWidth||64, item.offsetHeight||64, sr.width, sr.height);
+      draft[k][part] = clamped;
+      item.style.left = (clamped.x * 100).toFixed(2) + '%';
+      item.style.top  = (clamped.y * 100).toFixed(2) + '%';
+    });
+    const end = e=>{
+      if(pid !== e.pointerId) return;
+      pid = null;
+      item.classList.remove('dragging');
+    };
+    item.addEventListener('pointerup', end);
+    item.addEventListener('pointercancel', end);
+    item.addEventListener('lostpointercapture', end);
+  });
+
+  document.getElementById('teResetBtn').addEventListener('click', ()=>{
+    const def = defaultTouchLayout();
+    for(let k=0;k<4;k++){
+      draft[k] = { joy:{...def[k].joy}, act:{...def[k].act} };
+      const jEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="joy"]`);
+      const aEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="act"]`);
+      if(jEl){ jEl.style.left=(def[k].joy.x*100)+'%'; jEl.style.top=(def[k].joy.y*100)+'%'; }
+      if(aEl){ aEl.style.left=(def[k].act.x*100)+'%'; aEl.style.top=(def[k].act.y*100)+'%'; }
+    }
+    toast('تمت إعادة الترتيب الافتراضي — اضغط حفظ المواضع لتطبيقه');
+  });
+  document.getElementById('teCancelBtn').addEventListener('click', ()=>el.remove());
+  document.getElementById('teSaveBtn').addEventListener('click', ()=>{
+    arena.touchLayout = draft;
+    saveArena();
+    el.remove();
+    toast('✓ تم حفظ أماكن التحكم لكل لاعب');
+  });
 }

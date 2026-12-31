@@ -561,6 +561,12 @@ document.addEventListener('click',e=>{
     case 'screen-mode':
       if(['auto','face','side'].includes(id)){saved.screenMode=id;save();syncScreenMode();showSettings();}
       break;
+    case 'open-touch-editor':
+      if(typeof openTouchEditor==='function')openTouchEditor();
+      break;
+    case 'reset-touch-layout':
+      if(typeof resetTouchLayout==='function'){resetTouchLayout();showSettings();}
+      break;
     case 'cup':setupCup(id);break;
     case 'skip-draw':if(view==='draw'&&draw)beginCup();break;
     case 'end-play':
@@ -587,19 +593,14 @@ document.addEventListener('click',e=>{
     case 'confirm-leave':leaveTo(b.dataset.dest,true);break;
     case 'reset-all':
       openModal('reset-all',`${modalHead('إعادة اللعبة إلى الصفر؟')}<p class="subtle">سيتم حذف كل التقدم والعملات والكؤوس والإنجازات والمهام والأسماء المحفوظة نهائياً.</p>
-        <div class="modal-actions"><button class="primary" data-action="confirm-reset-all">نعم، إعادة اللعبة</button>
-        <button class="secondary" data-action="close-modal">إلغاء</button></div>`);break;
-    case 'confirm-reset-all':{
-      try{localStorage.removeItem('lamma.progress.v1');localStorage.removeItem('lamma.arena.v1');}catch{}
-      saved={played:0,wins:0,champ:0,sound:true,music:true,musicVolume:45,background:true,vibration:true,screenMode:'auto'};
-      if(typeof ARENA_DEFAULT!=='undefined'){
-        arena=JSON.parse(JSON.stringify(ARENA_DEFAULT));
-        if(typeof arenaSetup!=='undefined')arenaSetup={game:null,total:4,humans:1,diff:'medium',names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
-      }
-      if(typeof chessState!=='undefined')chessState=null;
-      save();if(typeof saveArena==='function')saveArena();
-      closeModal();toast('تمت إعادة اللعبة إلى الصفر');renderGate();break;
-    }
+        <div class="modal-actions"><button type="button" class="primary" id="confirmResetAllBtn" data-action="confirm-reset-all">نعم، إعادة اللعبة</button>
+        <button type="button" class="secondary" data-action="close-modal">إلغاء</button></div>`);
+      const _rb=document.getElementById('confirmResetAllBtn');
+      if(_rb)_rb.onclick=ev=>{ev.preventDefault();ev.stopPropagation();performFullReset();};
+      break;
+    case 'confirm-reset-all':
+      performFullReset();
+      break;
   }
 });
 document.addEventListener('input',e=>{
@@ -631,4 +632,35 @@ window.addEventListener('pagehide',()=>{try{save();if(typeof saveArena==='functi
 renderGate();
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+
+function performFullReset(){
+  try{
+    localStorage.removeItem('lamma.progress.v1');
+    localStorage.removeItem('lamma.arena.v1');
+    localStorage.clear();
+  }catch{}
+  try{sessionStorage.clear();}catch{}
+  try{stopTicker();}catch{}
+  try{if(typeof stopChessAI==='function')stopChessAI();}catch{}
+  try{if(typeof stopArenaCinematic==='function')stopArenaCinematic();}catch{}
+  try{if(typeof arenaRun!=='undefined'&&arenaRun?.raf){cancelAnimationFrame(arenaRun.raf);arenaRun.raf=null;}}catch{}
+  try{if(typeof ludo!=='undefined')ludo=null;}catch{}
+  try{if(typeof chessState!=='undefined')chessState=null;}catch{}
+  session=null;current=null;game=null;draw=null;filter='الكل';pausedAt=0;autoUntil=0;
+  saved={played:0,wins:0,champ:0,sound:true,music:true,musicVolume:45,background:true,vibration:true,screenMode:'auto',playerCount:4};
+  try{
+    if(typeof ARENA_DEFAULT!=='undefined'){
+      arena=JSON.parse(JSON.stringify(ARENA_DEFAULT));
+      if(typeof arenaSetup!=='undefined')arenaSetup={game:null,total:4,humans:1,diff:'medium',names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
+    }
+  }catch{}
+  try{save();}catch{}
+  try{if(typeof saveArena==='function')saveArena();}catch{}
+  try{syncHeader();}catch{}
+  try{closeModal();}catch{}
+  try{renderGate();}catch{}
+  try{toast('✓ تمت إعادة اللعبة إلى الصفر بنجاح');}catch{}
+  openModal('reset-done',`${modalHead('تمت إعادة اللعبة')}<p class="subtle">تم حذف كل التقدم والعملات والكؤوس والإنجازات والأسماء المحفوظة. يمكنك البدء من جديد الآن.</p>
+    <div class="modal-actions"><button type="button" class="primary" data-action="close-modal">حسناً</button></div>`);
 }

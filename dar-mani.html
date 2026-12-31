@@ -1475,6 +1475,283 @@ body.screen-side.is-playing .play-zone{
   order:0!important;
 }
 
+/* === v14: Always-visible modals & toast above gate/cinema/touch layers === */
+.modal-backdrop{z-index:9000!important}
+#toast{
+  z-index:9999!important;
+  background:#2d1f47!important;
+  border:1px solid #f0cf8e!important;
+  color:#fff6e2!important;
+  font-weight:700!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.6)!important;
+}
+
+/* === v15: Mobile Touch Layout Customizer === */
+.touch-edit-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.touch-edit-actions button{flex:1;min-width:140px}
+
+.at-custom-wrap{position:absolute;inset:0;pointer-events:none}
+.at-custom-joy,.at-custom-act{
+  position:absolute!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;
+  pointer-events:auto!important;
+}
+.at-custom-act:active,.at-custom-act.pressed{
+  transform:translate(-50%,-50%) scale(.88)!important;
+}
+
+.touch-editor-overlay{
+  position:fixed;inset:0;z-index:9500;
+  background:radial-gradient(circle at 20% 15%,rgba(124,86,199,.25),transparent 45%),#120a1f;
+  display:flex;flex-direction:column;
+  touch-action:none;user-select:none;
+}
+.te-bar{
+  flex:0 0 auto;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;
+  background:#201433ee;
+  border-bottom:1px solid rgba(240,207,142,.28);
+}
+.te-title{font-weight:800;font-size:14px;color:#f5deb0}
+.te-title small{display:block;font-size:11px;font-weight:500;color:#cbb8e6}
+.te-btns{display:flex;gap:6px;flex-wrap:wrap}
+.te-btns button{padding:6px 12px;font-size:12px;min-height:34px;border-radius:10px}
+.te-stage{
+  position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+}
+.te-quad{
+  position:absolute;
+  border:2px dashed color-mix(in srgb,var(--pc,#6bf0ff) 65%,transparent);
+  background:color-mix(in srgb,var(--pc,#6bf0ff) 8%,transparent);
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.te-q-label{
+  position:absolute;top:6px;right:8px;
+  font-size:11px;font-weight:800;color:var(--pc,#fff);
+  text-shadow:0 1px 4px #000;
+  pointer-events:none;
+}
+.te-item{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  cursor:grab;
+  touch-action:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:box-shadow .12s,transform .08s;
+}
+.te-item.dragging{cursor:grabbing;z-index:10;box-shadow:0 0 0 3px #fff8,0 10px 26px #0008}
+.te-joy{
+  width:82px;height:78px;border-radius:18px;
+  border:2px solid var(--pc,#6bf0ff);
+  background:color-mix(in srgb,var(--pc,#6bf0ff) 18%,rgba(16,11,28,.65));
+}
+.te-joy small{font-size:10px;font-weight:800;color:#fff6e2;margin-top:2px}
+.te-joy-ring{
+  width:42px;height:42px;border-radius:50%;
+  border:2px solid var(--pc,#6bf0ff);
+  display:grid;place-items:center;
+}
+.te-joy-knob{
+  width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fff6e0,var(--pc,#6bf0ff));
+}
+.te-act{
+  width:56px;height:56px;border-radius:50%;
+  border:2px solid var(--pc,#edd092);
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc,#7c56c7) 65%,#241840),#1a1230);
+  color:#fff6e2;font-size:11px;font-weight:900;
+}
+@media (max-height:460px){
+  .te-joy{width:70px;height:64px}
+  .te-joy-ring{width:34px;height:34px}
+  .te-act{width:46px;height:46px;font-size:10px}
+}
+
+/* === v16: Lock 2x2 Face-to-Face height strictly inside viewport so ALL 4 players ALWAYS fit (all 10 games) === */
+body.screen-face.is-playing{
+  overflow:hidden!important;
+}
+body.screen-face.is-playing .page{
+  height:calc(100dvh - 76px)!important;
+  max-height:calc(100dvh - 76px)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+body.screen-face.is-playing .game-panel.game-fullbleed{
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  padding:4px 6px!important;
+  box-sizing:border-box!important;
+}
+body.screen-face.is-playing .game-panel.game-fullbleed .timer{
+  flex:0 0 auto!important;
+  height:5px!important;
+  margin:0 0 3px!important;
+}
+body.screen-face.is-playing .phase-float{
+  flex:0 0 auto!important;
+  font-size:10.5px!important;
+  margin:0 0 2px!important;
+  line-height:1.15!important;
+}
+body.screen-face.is-playing .play-grid{
+  flex:1 1 0%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  gap:5px!important;
+  overflow:hidden!important;
+}
+body.screen-face.is-playing .play-zone{
+  min-height:0!important;
+  min-width:0!important;
+  height:100%!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+  padding:5px 7px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  box-sizing:border-box!important;
+}
+body.screen-face.is-playing .zone-head{
+  flex:0 0 auto!important;
+  margin-bottom:3px!important;
+  font-size:11px!important;
+  line-height:1.1!important;
+}
+body.screen-face.is-playing .zone-score{
+  padding:1px 6px!important;
+  font-size:11px!important;
+}
+body.screen-face.is-playing .zone-content{
+  flex:1 1 0%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:3px!important;
+  padding:0!important;
+}
+body.screen-face.is-playing .zone-content > *{
+  max-height:100%!important;
+}
+body.screen-face.is-playing .zone-content .prompt,
+body.screen-face.is-playing .zone-content .math-prompt,
+body.screen-face.is-playing .zone-content .color-word{
+  font-size:clamp(14px,3.8vh,22px)!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  line-height:1.15!important;
+  flex:0 0 auto!important;
+}
+body.screen-face.is-playing .zone-content .options{
+  width:100%!important;
+  max-width:340px!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+}
+body.screen-face.is-playing .zone-content .option{
+  min-height:24px!important;
+  height:100%!important;
+  padding:2px 4px!important;
+  font-size:clamp(11px,2.8vh,15px)!important;
+  line-height:1.1!important;
+  border-radius:9px!important;
+}
+body.screen-face.is-playing .zone-content .number-grid,
+body.screen-face.is-playing .zone-content .memory-grid,
+body.screen-face.is-playing .zone-content .sum-grid{
+  width:min(100%,240px)!important;
+  gap:3px!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+}
+body.screen-face.is-playing .zone-content .number-grid .option,
+body.screen-face.is-playing .zone-content .memory-grid .option,
+body.screen-face.is-playing .zone-content .sum-grid .option{
+  min-height:18px!important;
+  font-size:clamp(10px,2.6vh,14px)!important;
+  padding:1px!important;
+}
+body.screen-face.is-playing .zone-content .tap-btn{
+  height:min(76px,72%)!important;
+  width:min(120px,62%)!important;
+  font-size:clamp(13px,3.2vh,18px)!important;
+  border-radius:50%!important;
+}
+body.screen-face.is-playing .zone-content .signal{
+  height:min(66px,68%)!important;
+  width:min(100%,280px)!important;
+  font-size:clamp(12px,3vh,16px)!important;
+}
+body.screen-face.is-playing .zone-content .meter,
+body.screen-face.is-playing .zone-content .rhythm-track{
+  width:min(100%,300px)!important;
+  height:22px!important;
+  flex:0 0 auto!important;
+}
+body.screen-face.is-playing .zone-content .target-field{
+  width:min(100%,300px)!important;
+  height:100%!important;
+  max-height:110px!important;
+  min-height:48px!important;
+  flex:1 1 auto!important;
+}
+body.screen-face.is-playing .zone-content .maze-board,
+body.screen-face.is-playing .zone-content .puzzle-grid{
+  width:auto!important;
+  height:min(100%,calc((100dvh - 108px)/2))!important;
+  max-width:100%!important;
+  aspect-ratio:1 / 1!important;
+}
+body.screen-face.is-playing .zone-content .reference-grid{
+  width:42px!important;
+  height:42px!important;
+  max-width:42px!important;
+}
+body.screen-face.is-playing .zone-content .mosaic-wrap{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+body.screen-face.is-playing .zone-note{
+  display:none!important;
+}
+@media (max-width: 780px), (orientation: landscape) and (max-height: 540px){
+  body.screen-face.is-playing .page{
+    height:calc(100dvh - 50px)!important;
+    max-height:calc(100dvh - 50px)!important;
+  }
+  body.screen-face.is-playing .zone-content .maze-board,
+  body.screen-face.is-playing .zone-content .puzzle-grid{
+    height:min(100%,calc((100dvh - 104px)/2))!important;
+  }
+  body.screen-face.is-playing .zone-content .prompt,
+  body.screen-face.is-playing .zone-content .math-prompt,
+  body.screen-face.is-playing .zone-content .color-word{
+    font-size:clamp(13px,3.6vh,18px)!important;
+  }
+  body.screen-face.is-playing .zone-content .option{
+    min-height:22px!important;
+    font-size:clamp(11px,2.7vh,13.5px)!important;
+  }
+}
+
 </style>
   <style>
 /* Settings, portraits and shared family shop */
@@ -2267,7 +2544,7 @@ function readPlayers(data){
 function syncScreenMode(){
   const mode=saved.screenMode||'auto';
   const coarse=window.matchMedia?.('(pointer: coarse)').matches||false;
-  const face=mode==='face'||(mode==='auto'&&coarse&&window.innerWidth<=760);
+  const face=mode==='face'||(mode==='auto'&&(coarse||window.innerHeight<=540||window.innerWidth<=960));
   document.body.classList.toggle('screen-face',face);
   document.body.classList.toggle('screen-side',!face);
 }
@@ -2294,6 +2571,12 @@ function settingsContent(){
     ${[['auto','تلقائي','حسب الجهاز'],['face','وجهاً لوجه','1 و3 مقابل 2 و4'],['side','جنباً إلى جنب','يمين ويسار']].map(([id,label,desc])=>
       `<button data-action="screen-mode" data-id="${id}" aria-pressed="${mode===id}" class="${mode===id?'selected':''}"><strong>${label}</strong><small>${desc}</small></button>`).join('')}
     </div><p class="setting-help">في وضع وجهاً لوجه يدور نصف الشاشة العلوي ليقرأه اللاعب المقابل.</p>
+    <h3>تخصيص أزرار الجوال</h3>
+    <div class="touch-edit-actions">
+      <button type="button" class="primary" data-action="open-touch-editor">تخصيص أماكن التحكم</button>
+      <button type="button" class="secondary" data-action="reset-touch-layout">إرجاع الافتراضي</button>
+    </div>
+    <p class="setting-help">اسحب عصا التحكم أو الزر الثاني لكل لاعب بحرّية داخل منطقته الملوّنة دون تجاوز حدودها.</p>
     <details class="how-to"><summary>كيف تلعب؟</summary>
       <ol><li>أدخل اسم كل لاعب.</li><li>اختر كأساً وطريقة ترتيب الألعاب.</li>
       <li>يفوز في كل لعبة صاحب النقاط الأعلى.</li><li>احسم الكأس وفق نقاط البطولة أو عدد الانتصارات الذي تختاره.</li></ol>
@@ -3175,6 +3458,12 @@ document.addEventListener('click',e=>{
     case 'screen-mode':
       if(['auto','face','side'].includes(id)){saved.screenMode=id;save();syncScreenMode();showSettings();}
       break;
+    case 'open-touch-editor':
+      if(typeof openTouchEditor==='function')openTouchEditor();
+      break;
+    case 'reset-touch-layout':
+      if(typeof resetTouchLayout==='function'){resetTouchLayout();showSettings();}
+      break;
     case 'cup':setupCup(id);break;
     case 'skip-draw':if(view==='draw'&&draw)beginCup();break;
     case 'end-play':
@@ -3201,19 +3490,14 @@ document.addEventListener('click',e=>{
     case 'confirm-leave':leaveTo(b.dataset.dest,true);break;
     case 'reset-all':
       openModal('reset-all',`${modalHead('إعادة اللعبة إلى الصفر؟')}<p class="subtle">سيتم حذف كل التقدم والعملات والكؤوس والإنجازات والمهام والأسماء المحفوظة نهائياً.</p>
-        <div class="modal-actions"><button class="primary" data-action="confirm-reset-all">نعم، إعادة اللعبة</button>
-        <button class="secondary" data-action="close-modal">إلغاء</button></div>`);break;
-    case 'confirm-reset-all':{
-      try{localStorage.removeItem('lamma.progress.v1');localStorage.removeItem('lamma.arena.v1');}catch{}
-      saved={played:0,wins:0,champ:0,sound:true,music:true,musicVolume:45,background:true,vibration:true,screenMode:'auto'};
-      if(typeof ARENA_DEFAULT!=='undefined'){
-        arena=JSON.parse(JSON.stringify(ARENA_DEFAULT));
-        if(typeof arenaSetup!=='undefined')arenaSetup={game:null,total:4,humans:1,diff:'medium',names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
-      }
-      if(typeof chessState!=='undefined')chessState=null;
-      save();if(typeof saveArena==='function')saveArena();
-      closeModal();toast('تمت إعادة اللعبة إلى الصفر');renderGate();break;
-    }
+        <div class="modal-actions"><button type="button" class="primary" id="confirmResetAllBtn" data-action="confirm-reset-all">نعم، إعادة اللعبة</button>
+        <button type="button" class="secondary" data-action="close-modal">إلغاء</button></div>`);
+      const _rb=document.getElementById('confirmResetAllBtn');
+      if(_rb)_rb.onclick=ev=>{ev.preventDefault();ev.stopPropagation();performFullReset();};
+      break;
+    case 'confirm-reset-all':
+      performFullReset();
+      break;
   }
 });
 document.addEventListener('input',e=>{
@@ -4624,6 +4908,22 @@ function arenaTouchOverlayHTML(slots, gameId){
     ${humans.map((s,k)=>{
       const [c1]=playerColors(s.i);
       const pos=corners[k%4];
+      const custom = (!oneBtn && arena.touchLayout && arena.touchLayout[s.i]) || null;
+      const actLabel = gameId==='run'?'قفز':(gameId==='tanks'?'إطلاق':'اندفاع');
+      if(custom && custom.joy && custom.act){
+        const q = touchQuadrantBounds(k%4);
+        const jL = ((q.x0 + custom.joy.x * (q.x1 - q.x0)) * 100).toFixed(2);
+        const jT = ((q.y0 + custom.joy.y * (q.y1 - q.y0)) * 100).toFixed(2);
+        const aL = ((q.x0 + custom.act.x * (q.x1 - q.x0)) * 100).toFixed(2);
+        const aT = ((q.y0 + custom.act.y * (q.y1 - q.y0)) * 100).toFixed(2);
+        return `<div class="at-custom-wrap" data-at-player="${s.i}" style="--pc:${c1}">
+          <div class="at-joy-zone at-custom-joy" data-at-joy="${s.i}" style="left:${jL}%;top:${jT}%">
+            <span class="at-tag">${esc(s.name)}</span>
+            <div class="at-joy-ring"><div class="at-joy-knob"></div></div>
+          </div>
+          <button type="button" class="at-act-btn at-custom-act" data-at-act="${s.i}" style="left:${aL}%;top:${aT}%">${actLabel}</button>
+        </div>`;
+      }
       return `<div class="at-corner ${pos}" data-at-player="${s.i}" style="--pc:${c1}">
         ${oneBtn
           ? `<button type="button" class="at-big-tap" data-at-act="${s.i}"><span>${esc(s.name)}</span><b>اضغط!</b></button>`
@@ -4631,7 +4931,7 @@ function arenaTouchOverlayHTML(slots, gameId){
                <span class="at-tag">${esc(s.name)}</span>
                <div class="at-joy-ring"><div class="at-joy-knob"></div></div>
              </div>
-             <button type="button" class="at-act-btn" data-at-act="${s.i}">${gameId==='run'?'قفز':(gameId==='tanks'?'إطلاق':'اندفاع')}</button>`}
+             <button type="button" class="at-act-btn" data-at-act="${s.i}">${actLabel}</button>`}
       </div>`;
     }).join('')}
   </div>
@@ -4731,6 +5031,145 @@ function mergeArenaTouchInputs(inps, slots){
     pad.prevA = pad.a;
     pad.prevU = pad.y < -0.48;
   }
+}
+
+/* === v15: Per-player Mobile Touch Control Position Editor (clamped per quadrant) === */
+function touchQuadrantBounds(k){
+  // k=0: bottom-right (P1), k=1: bottom-left (P2), k=2: top-right (P3), k=3: top-left (P4)
+  if(k===0) return {x0:0.5, x1:1, y0:0.5, y1:1, name:'أسفل يمين'};
+  if(k===1) return {x0:0, x1:0.5, y0:0.5, y1:1, name:'أسفل يسار'};
+  if(k===2) return {x0:0.5, x1:1, y0:0, y1:0.5, name:'أعلى يمين'};
+  return {x0:0, x1:0.5, y0:0, y1:0.5, name:'أعلى يسار'};
+}
+function defaultTouchLayout(){
+  return [
+    { joy:{x:0.74, y:0.68}, act:{x:0.34, y:0.68} }, // P1 bottom-right
+    { joy:{x:0.26, y:0.68}, act:{x:0.66, y:0.68} }, // P2 bottom-left
+    { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} }, // P3 top-right
+    { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }  // P4 top-left
+  ];
+}
+function getTouchLayoutCopy(){
+  const base = defaultTouchLayout();
+  if(Array.isArray(arena.touchLayout) && arena.touchLayout.length===4){
+    return arena.touchLayout.map((item,i)=>({
+      joy: (item&&item.joy&&Number.isFinite(item.joy.x)&&Number.isFinite(item.joy.y)) ? {x:item.joy.x,y:item.joy.y} : {...base[i].joy},
+      act: (item&&item.act&&Number.isFinite(item.act.x)&&Number.isFinite(item.act.y)) ? {x:item.act.x,y:item.act.y} : {...base[i].act}
+    }));
+  }
+  return base;
+}
+function resetTouchLayout(){
+  delete arena.touchLayout;
+  saveArena();
+  toast('تم إرجاع أماكن التحكم إلى الوضع الافتراضي');
+}
+function clampInQuadrantNorm(k, nx, ny, elemW, elemH, stageW, stageH){
+  const q = touchQuadrantBounds(k);
+  const pad = 6;
+  const qw = Math.max(1, (q.x1 - q.x0) * stageW);
+  const qh = Math.max(1, (q.y1 - q.y0) * stageH);
+  const minX = Math.min(0.49, (elemW / 2 + pad) / qw);
+  const maxX = Math.max(0.51, 1 - (elemW / 2 + pad) / qw);
+  const minY = Math.min(0.49, (elemH / 2 + pad) / qh);
+  const maxY = Math.max(0.51, 1 - (elemH / 2 + pad) / qh);
+  return {
+    x: Math.max(minX, Math.min(maxX, nx)),
+    y: Math.max(minY, Math.min(maxY, ny))
+  };
+}
+function openTouchEditor(){
+  closeModal();
+  const prev = document.getElementById('touchEditorOverlay');
+  if(prev) prev.remove();
+  const draft = getTouchLayoutCopy();
+  const names = (typeof saved!=='undefined' && Array.isArray(saved.names) && saved.names.length===4)
+    ? saved.names : ['لاعب 1','لاعب 2','لاعب 3','لاعب 4'];
+  const el = document.createElement('div');
+  el.id = 'touchEditorOverlay';
+  el.className = 'touch-editor-overlay';
+  el.innerHTML = `
+    <div class="te-bar">
+      <div class="te-title">🎮 تخصيص أماكن التحكم للجوال <small>اسحب كل عصا وزر داخل حدود لاعبه فقط</small></div>
+      <div class="te-btns">
+        <button type="button" class="secondary" id="teResetBtn">إرجاع الافتراضي</button>
+        <button type="button" class="secondary" id="teCancelBtn">إلغاء</button>
+        <button type="button" class="primary" id="teSaveBtn">حفظ المواضع</button>
+      </div>
+    </div>
+    <div class="te-stage" id="teStage">
+      ${[0,1,2,3].map(k=>{
+        const q = touchQuadrantBounds(k);
+        const [c1] = playerColors(k);
+        const styleQ = `left:${q.x0*100}%;top:${q.y0*100}%;width:${(q.x1-q.x0)*100}%;height:${(q.y1-q.y0)*100}%;--pc:${c1}`;
+        const j = draft[k].joy, a = draft[k].act;
+        return `<div class="te-quad" data-q="${k}" style="${styleQ}">
+          <span class="te-q-label">${esc(names[k]||('لاعب '+(k+1)))} · ${q.name}</span>
+          <div class="te-item te-joy" data-te-player="${k}" data-te-part="joy" style="left:${j.x*100}%;top:${j.y*100}%">
+            <div class="te-joy-ring"><div class="te-joy-knob"></div></div>
+            <small>عصا</small>
+          </div>
+          <div class="te-item te-act" data-te-player="${k}" data-te-part="act" style="left:${a.x*100}%;top:${a.y*100}%">
+            <span>اندفاع</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.body.appendChild(el);
+  const stage = document.getElementById('teStage');
+
+  el.querySelectorAll('.te-item').forEach(item=>{
+    const k = Number(item.dataset.tePlayer);
+    const part = item.dataset.tePart;
+    const quad = item.closest('.te-quad');
+    let pid = null;
+    item.addEventListener('pointerdown', e=>{
+      e.preventDefault();
+      pid = e.pointerId;
+      item.classList.add('dragging');
+      try{item.setPointerCapture(e.pointerId);}catch{}
+    });
+    item.addEventListener('pointermove', e=>{
+      if(pid !== e.pointerId) return;
+      e.preventDefault();
+      const qr = quad.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      const rawX = (e.clientX - qr.left) / Math.max(1, qr.width);
+      const rawY = (e.clientY - qr.top) / Math.max(1, qr.height);
+      const clamped = clampInQuadrantNorm(k, rawX, rawY, item.offsetWidth||64, item.offsetHeight||64, sr.width, sr.height);
+      draft[k][part] = clamped;
+      item.style.left = (clamped.x * 100).toFixed(2) + '%';
+      item.style.top  = (clamped.y * 100).toFixed(2) + '%';
+    });
+    const end = e=>{
+      if(pid !== e.pointerId) return;
+      pid = null;
+      item.classList.remove('dragging');
+    };
+    item.addEventListener('pointerup', end);
+    item.addEventListener('pointercancel', end);
+    item.addEventListener('lostpointercapture', end);
+  });
+
+  document.getElementById('teResetBtn').addEventListener('click', ()=>{
+    const def = defaultTouchLayout();
+    for(let k=0;k<4;k++){
+      draft[k] = { joy:{...def[k].joy}, act:{...def[k].act} };
+      const jEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="joy"]`);
+      const aEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="act"]`);
+      if(jEl){ jEl.style.left=(def[k].joy.x*100)+'%'; jEl.style.top=(def[k].joy.y*100)+'%'; }
+      if(aEl){ aEl.style.left=(def[k].act.x*100)+'%'; aEl.style.top=(def[k].act.y*100)+'%'; }
+    }
+    toast('تمت إعادة الترتيب الافتراضي — اضغط حفظ المواضع لتطبيقه');
+  });
+  document.getElementById('teCancelBtn').addEventListener('click', ()=>el.remove());
+  document.getElementById('teSaveBtn').addEventListener('click', ()=>{
+    arena.touchLayout = draft;
+    saveArena();
+    el.remove();
+    toast('✓ تم حفظ أماكن التحكم لكل لاعب');
+  });
 }
 
 </script>
