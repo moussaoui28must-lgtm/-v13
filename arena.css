@@ -1,0 +1,252 @@
+/* إضافات ألعاب التحدي — بالثيم البنفسجي الداكن الموحّد لدار ماني */
+.arena-hub{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.arena-hub-btn{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #6b5260;border-radius:18px;background:#282236ed;color:#f7ead8;padding:12px 8px;box-shadow:0 3px 0 #171421;transition:transform .15s,box-shadow .15s;text-align:center}
+.arena-hub-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #13101d;border-color:#dfb46c}
+.arena-hub-btn .ah-ic{font-size:24px;line-height:1.2}
+.arena-hub-btn strong{font-size:14px;font-weight:900;color:#ffe5b0}
+.arena-hub-btn small{font-size:11px;color:#cfbfc9}
+.arena-banner,.ludo-banner{margin-top:10px}
+.arena-banner .chess-banner-icon,.ludo-banner .chess-banner-icon{font-size:26px;display:grid;place-items:center}
+
+/* المتجر */
+.shop-layout{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.shop-current{position:sticky;top:12px;background:linear-gradient(145deg,#30283e,#221c33);color:#f7ead8;border:1px solid #6b5260;border-radius:22px;padding:16px;text-align:center;box-shadow:0 5px 0 #151220}
+.shop-player-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+.ptab{border:1px solid #66546b;background:#1c172b;border-radius:11px;padding:7px 4px;font-size:12px;font-weight:800;color:#d6c7d8;transition:background .15s,border-color .15s}
+.ptab:hover{border-color:#dfb46c;color:#ffe5b0}
+.ptab.active{background:#dfb46c;color:#2b1e34;border-color:#ffe49b}
+.shop-preview{display:grid;place-items:center;min-height:190px;background:radial-gradient(ellipse at 50% 45%,#4b3770,#211936 72%);border:1px solid #594473;border-radius:18px}
+.shop-cur-name{display:block;font-size:18px;font-weight:900;margin-top:8px;color:#ffe5b0}
+.shop-wallet{margin-top:10px}
+.shop-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shop-item{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(160deg,#2d253d,#201a30);color:#f7ead8;border:1px solid #66546b;border-top:3px solid var(--rar);border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 4px 0 #151220;transition:transform .15s,border-color .15s}
+.shop-item:hover{transform:translateY(-2px);border-color:#dfb46c}
+.shop-item.on{box-shadow:0 0 0 2px #7dff6b,0 4px 0 #151220;background:linear-gradient(160deg,#29343c,#1e2333)}
+.shop-art{display:grid;place-items:center;height:118px;width:100%;border-radius:14px;background:radial-gradient(ellipse at 50% 55%,#3e2d5c44,transparent 72%)}
+.shop-item strong{font-size:14px;font-weight:900;color:#f7ead8}
+.shop-item .rar{font-size:11px;font-weight:800}
+.shop-item button{width:100%;font-size:12px;padding:8px 6px;min-height:36px;margin-top:4px}
+.shop-item button.secondary{background:#342b47;color:#f4e6d2;border-color:#6c5260}
+.shop-item button.primary{background:#dfb46c;color:#2b1e34;box-shadow:0 3px 0 #8d6334}
+.trail-dot{font-size:44px;line-height:1}
+.hero-cv{display:block;max-width:100%;height:auto}
+
+/* الكؤوس */
+.cup-hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-bottom:16px;background:linear-gradient(145deg,#30283e,#221c33);color:#f7ead8;border:1px solid #6b5260}
+.cup-big{display:flex;flex-direction:column;align-items:center;font-size:64px;line-height:1}
+.cup-big b{font-size:34px;color:#ffda78}
+.cup-league h2{margin:2px 0 8px;font-size:26px}
+.cup-bar{height:10px;border-radius:9px;background:#171326;border:1px solid #4d3f61;overflow:hidden;margin:8px 0}
+.cup-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffda78,#e0a100);border-radius:9px}
+.cup-list{display:grid;gap:8px}
+.cup-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;border-top:1px solid #4b3d57;padding:10px 4px;font-size:14px;color:#f7ead8}
+.cup-row:first-child{border-top:0}
+.cup-ic{font-size:22px}
+.cup-tier{font-weight:900;font-size:13px;white-space:nowrap}
+
+/* الإنجازات */
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ach-card{display:flex;gap:12px;align-items:center;background:linear-gradient(145deg,#2e263e,#201a30);color:#f7ead8;border:1px solid #66546b;border-radius:18px;padding:14px;box-shadow:0 4px 0 #151220}
+.ach-card.done{border-color:#4db896;background:linear-gradient(145deg,#213838,#1c2533)}
+.ach-ic{font-size:30px;flex-shrink:0}
+.ach-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ach-body strong{font-size:15px;font-weight:900;color:#ffe8be}
+.ach-body small{font-size:11px;color:#cfbfc9}
+.ach-bar{height:7px;border-radius:8px;background:#171326;border:1px solid #463a5a;overflow:hidden;margin:4px 0}
+.ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#9b72f2,#dfb46c);border-radius:8px}
+.ach-state{font-size:20px;color:#62d9a8;font-weight:900}
+
+/* المهام */
+.mission-list{display:grid;gap:10px}
+.mission-card{display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,#2e263e,#201a30);color:#f7ead8;border:1px solid #66546b;border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 #151220}
+.mission-card.claimed{opacity:.72;border-color:#4b435c}
+.mission-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mission-body strong{font-size:15px;font-weight:900;color:#ffe8be}
+.mission-body small{font-size:11px;color:#cfbfc9}
+.mission-card button{min-height:38px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.mission-card button.primary{background:#dfb46c;color:#2b1e34;box-shadow:0 3px 0 #8d6334}
+.mission-card button.secondary{background:#342b47;color:#f4e6d2;border-color:#6c5260}
+
+/* ألعاب ساحة التحدي — خلفية بنفسجية داكنة وشاشة أكبر */
+.arena-card .card-art{background:linear-gradient(140deg,var(--tile),#1b1630)}
+.arena-emoji{font-size:52px;line-height:1;filter:drop-shadow(0 4px 10px #0006)}
+.arena-panel{padding:8px;background:linear-gradient(145deg,#2d253d,#1e192e)!important;border:1px solid #66546b!important;box-shadow:0 6px 0 #13101f!important}
+.arena-stage{position:relative;width:100%;max-width:min(100%,calc((100dvh - 140px) * 16 / 9));margin:0 auto;border-radius:16px;overflow:hidden;background:#0b0a1c;border:2px solid #594473;box-shadow:0 8px 28px #09061488}
+.arena-stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.arena-reward{display:flex;justify-content:center;gap:10px;margin-top:10px;font-weight:900;color:#ffe29b}
+.arena-reward span{background:#3c2c4c;border:1px solid #b58d52;border-radius:20px;padding:5px 14px}
+
+/* لودو النجوم — بنفس ستايل الشطرنج والبنفسج الداكن */
+.ludo-menu{max-width:580px;margin:0 auto;text-align:center;background:linear-gradient(145deg,#30283e,#221c33)!important;color:#f7e8d5!important;border:1px solid #66546b!important}
+.ludo-menu-art{font-size:64px;line-height:1}
+.ludo-menu h2{margin:4px 0;color:#ffe5b0}
+.ludo-menu form{text-align:right}
+.ludo-menu .field select,.ludo-menu .field input{background:#191d30;color:#f7ead7;border-color:#655971;color-scheme:dark}
+.ludo-menu .primary{background:#dfb46c;color:#2b1e34;box-shadow:0 3px 0 #8d6334}
+.ludo-menu .secondary{background:#342b47;color:#f4e6d2;border-color:#6c5260}
+.ludo-panel{padding:10px;background:linear-gradient(145deg,#30283e,#222536)!important;color:#f7e8d5!important;border:1px solid #66546b!important;box-shadow:0 6px 0 #13101f!important}
+.ludo-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:center}
+.ludo-board-wrap{position:relative;width:100%;max-width:min(100%,calc(100dvh - 155px));margin:0 auto;border-radius:18px;overflow:hidden;border:4px solid #ad8550;background:#1e1830;box-shadow:0 5px 0 #593a2e,0 12px 26px #0f0b1d99,inset 0 0 0 2px #f1d39544}
+.ludo-board{display:block;width:100%;height:auto;aspect-ratio:1;background:#1e1830}
+.ludo-token{transition:transform .12s linear}
+.ludo-pulse{animation:ludoPulse 1s ease-in-out infinite}
+@keyframes ludoPulse{0%,100%{opacity:.4;r:.5}50%{opacity:1;r:.64}}
+.ludo-over{position:absolute;inset:0;display:grid;place-items:center;background:#191229d4;padding:16px;backdrop-filter:blur(4px)}
+.ludo-over>div{background:linear-gradient(145deg,#342847,#211b32);color:#f7ead8;border:1px solid #8c6e58;border-radius:22px;padding:24px 28px;text-align:center;box-shadow:0 12px 40px #0009}
+.ludo-trophy{font-size:56px;line-height:1}
+.ludo-over h3{margin:6px 0 10px;font-size:24px}
+.ludo-side{display:flex;flex-direction:column;gap:12px}
+.ludo-players{display:grid;gap:8px}
+.ludo-player{display:flex;align-items:center;gap:8px;border:2px solid #4d3e5e;border-radius:14px;background:#1e192f;color:#f4e7d5;padding:9px 12px;font-size:13px}
+.ludo-player.active{border-color:var(--pc);background:#2a2240;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
+.ludo-player b{font-weight:900}
+.ludo-player small{margin-inline-start:auto;color:#cfbfc9;font-size:11px}
+.ludo-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px #141024}
+.ludo-roll{display:flex;flex-direction:column;align-items:center;gap:10px;background:#1e192f;color:#f7ead8;border:1px solid #66546b;border-radius:18px;padding:14px;box-shadow:0 4px 0 #13101f}
+.ludo-die{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:66px;height:66px;padding:8px;border-radius:14px;background:#2f2644;border:1px solid #8a7099}
+.ludo-die i{border-radius:50%;background:transparent}
+.ludo-die i.on{background:#ffe5a3;box-shadow:0 0 6px #ffda7866}
+.ludo-log{min-height:2.4em;text-align:center;font-size:13px;font-weight:800;margin:0;color:#ffe5b0}
+.ludo-roll .primary{width:100%;background:#dfb46c;color:#2b1e34;box-shadow:0 3px 0 #8d6334}
+
+/* توحيد المظهر البنفسجي للشاشات أثناء اللعب */
+body.is-arena-play .page,
+body.is-ludo-play .page{max-width:none;padding:8px clamp(8px,2vw,20px) 16px}
+body.is-arena-play .view-head,
+body.is-ludo-play .view-head{margin:0 0 8px}
+
+/* شاشات العرض الكبيرة: إبقاء القوائم والألعاب بالبنفسجي */
+body.is-hall .game-panel,
+body.is-hall .result-panel,
+body.is-hall .score-strip{background:linear-gradient(145deg,#30283e,#221c33);color:#f7e8d5;border:1px solid #66546b;box-shadow:0 5px 0 #151220}
+body.is-hall .notice{background:#392b43;color:#f4dfc9;border:1px solid #745762}
+body.is-hall .result-score{background:#1c172b;color:#f7ead8;border:1px solid #594666}
+body.is-hall .result-score strong{color:#ffe5b0}
+body.is-hall .result-score small{color:#cfbfc9}
+body.is-hall .primary{background:#dfb46c;color:#2b1e34;box-shadow:0 3px 0 #8d6334}
+body.is-hall .wallet{background:#2d2240;border-color:#8a6a4e;color:#ffe29b}
+body.is-hall .view-title{color:#ffe8be}
+body.is-hall .head-actions .secondary{background:#3a283f;color:#ffe8d0;border-color:#8b5d70}
+body.is-hall .head-actions .secondary:hover{background:#52324d;border-color:#dfb46c}
+
+/* الفيديو السينمائي لألعاب التحدي */
+.arena-cine{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+
+@media(max-width:900px){
+  .shop-layout{grid-template-columns:1fr}
+  .shop-current{position:static}
+  .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ludo-layout{grid-template-columns:1fr}
+  .arena-hub{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .arena-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ach-grid{grid-template-columns:1fr}
+  .cup-hero{grid-template-columns:1fr;text-align:center}
+  .cup-row{grid-template-columns:auto 1fr;row-gap:2px}
+  .cup-row .cup-tier,.cup-row .subtle{grid-column:2}
+  .mission-card{flex-direction:column;align-items:stretch}
+  .mission-card button{width:100%}
+  .play-grid.four{grid-template-columns:1fr 1fr}
+}
+
+/* صفّ ألعاب ألعاب التحدي على الرئيسية */
+.hub-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.hub-head h2{font-size:clamp(22px,2.3vw,30px);margin:0;font-weight:900;letter-spacing:-1px}
+.hub-head p{margin:2px 0 0;color:#cfbfc9;font-size:13px}
+.arena-quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1020px){.arena-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.arena-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ترويسة الموبايل: الاسم لا يُقطع */
+@media(max-width:620px){
+  .topbar{height:72px}
+  .brand-name{white-space:nowrap;font-size:19px;line-height:1.1;min-width:0}
+  .brand-name small{display:block;white-space:nowrap}
+  .nav-links{margin-inline-start:0;gap:0;min-width:0}
+  .nav-link{font-size:10.5px;padding:6px 4px;white-space:nowrap}
+  .nav-wrap{gap:4px;overflow:hidden}
+  .brand{gap:6px;min-width:0}
+}
+@media(max-width:400px){
+  .nav-link{font-size:10px;padding:6px 4px}
+  .brand-name{font-size:17px}
+}
+
+/* ── بطاقات ألعاب ساحة التحدي (11–24) بنفس ستايل البطاقات 1–10 ── */
+.arena-card .card-art{position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--tile) 55%,#1f1833),color-mix(in srgb,var(--tile-c2,#261c3d) 65%,#141122))}
+.arena-card .card-art .arena-bg-svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.92}
+.arena-card .card-art .arena-emoji{position:relative;z-index:1;font-size:50px;line-height:1;filter:drop-shadow(0 6px 10px #0d0a1a99)}
+.arena-card .card-index{position:absolute;top:10px;right:11px;z-index:2;font-size:10px;font-weight:800;border-radius:8px;background:#241c35d6;padding:2px 7px;color:#fff0d2}
+
+/* ── شاشة كاملة لألعاب ساحة التحدي واللودو أسفل الشريط العلوي بدون شريط أسود ── */
+body.is-arena-play .page{
+  max-width:none!important;
+  width:100%!important;
+  height:calc(100dvh - 76px)!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+body.is-arena-play .view-head{
+  margin:0!important;
+  padding:6px 14px!important;
+  background:#1d172ce8;
+  border-bottom:1px solid #4e3f63;
+  flex-shrink:0;
+}
+body.is-arena-play .view-title{font-size:18px!important}
+body.is-arena-play .head-actions .secondary{min-height:34px!important;padding:5px 12px!important;font-size:12px!important}
+body.is-arena-play .arena-panel{
+  flex:1!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#191827!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body.is-arena-play .arena-stage{
+  flex:1!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#191827!important;
+}
+body.is-arena-play .arena-stage canvas{
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:auto!important;
+  display:block!important;
+  object-fit:fill!important;
+}
+@media(max-width:620px){
+  body.is-arena-play .page{height:calc(100dvh - 65px)!important}
+}
+
+body.is-ludo-play .page{
+  max-width:none!important;
+  width:100%!important;
+  min-height:calc(100dvh - 76px)!important;
+  padding:8px 14px 12px!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body.is-ludo-play .ludo-panel{
+  flex:1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+body.is-ludo-play .ludo-layout{width:100%;max-width:1100px;margin:auto}

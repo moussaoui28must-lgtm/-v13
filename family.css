@@ -1,0 +1,106 @@
+/* Settings, portraits and shared family shop */
+.modal{background:linear-gradient(145deg,#283348,#211c33 70%);color:#f6ebdc;border-color:#665770;box-shadow:0 18px 70px #100d1c99}
+.modal .subtle,.modal .setup-note,.modal .setting-help{color:#c9bfd1}
+.modal .field input,.modal .field select{background:#191d30;color:#f7ead7;border-color:#655971}
+.modal .field select{color-scheme:dark}
+.modal .secondary,.modal .icon-btn{background:#343047;color:#f5e6d4;border-color:#69566c}
+.modal .primary{background:#e8bb68;color:#292037;box-shadow:0 3px 0 #936637}
+.modal:has(.family-settings),.modal:has(.family-player-fields){width:min(100%,620px)}
+.family-settings h3{font-size:16px;margin:15px 0 8px;color:#f3d6a2}
+.family-setting-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:right;
+  padding:12px 15px;margin:7px 0;background:#1c2134;border:1px solid #4c5065;border-radius:15px;color:#f6e9d9}
+.setting-label,.setting-label>span{display:flex;align-items:center;gap:9px}
+.setting-label>span{display:block}
+.setting-label strong,.setting-label small{display:block}
+.setting-label small,.setting-help,.how-to p{font-size:12px;color:#c5bdd0;font-weight:400}
+.switch-track{width:48px;height:26px;background:#575369;border-radius:30px;padding:3px;direction:ltr;flex-shrink:0}
+.switch-track i{display:block;width:20px;height:20px;border-radius:50%;background:#fff3df;transition:transform .18s}
+.switch-track.on{background:#29a87c}
+.switch-track.on i{transform:translateX(22px)}
+.screen-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.screen-choices button{padding:9px 3px;border:1px solid #565069;border-radius:12px;background:#303149;color:#efe2d9}
+.screen-choices button.selected{background:#e9b542;color:#282039;border-color:#ffe49b}
+.screen-choices strong,.screen-choices small{display:block}
+.screen-choices small{font-size:11px;opacity:.85}
+.setting-help{margin:8px 0}
+.how-to{background:#1a1d30;border:1px solid #4d4860;border-radius:15px;padding:12px 15px;margin-top:14px}
+.how-to summary{cursor:pointer;color:#f3d6a2;font-weight:800}
+.how-to ol{padding-inline-start:24px;line-height:1.8;font-size:14px}
+.key-guide{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px;background:#2b2b40;border-radius:10px}
+.key-guide span{font-size:12px;color:#e5c68e;margin-inline:5px}
+kbd{font:700 12px system-ui,sans-serif;background:#494459;color:#fff0d8;padding:4px 7px;border-radius:5px;direction:ltr}
+.family-player-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.player-editor{min-width:0;border:1px solid #63536d;border-radius:15px;padding:8px 10px 12px;background:#1c2134}
+.player-editor legend{font-weight:800;color:#f4d6a4;padding:0 6px;font-size:14px}
+.player-editor .field{margin-top:2px}
+.avatar-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}
+.avatar-option{min-width:0;padding:3px;background:#29263d;border:1px solid #574b64;border-radius:9px;color:#e5d6d8}
+.avatar-option.selected{border-color:#ffda86;box-shadow:0 0 0 1px #ffda86;background:#493a48}
+.avatar-option .portrait{width:100%;height:auto;max-width:48px;display:block;margin:auto}
+.avatar-option span{display:block;font-size:11px;line-height:1.4}
+.portrait{display:block;width:100%;height:100%}
+.avatar .portrait{border-radius:11px}
+.zone-player{display:flex;align-items:center;gap:7px;min-width:0}
+.zone-portrait{display:block;width:30px;height:30px;flex-shrink:0}
+.zone-portrait .portrait{border-radius:9px}
+.zone-controls,.zone-pause,.zone-end{display:none}
+.zone-game-title{display:none}
+.app-home-link{display:none;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0;font-size:11px}
+.coin-icon{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#ffe6a0,#d99138);
+  border:2px double #fff0bc;color:#704222;font-size:13px;vertical-align:middle;box-shadow:0 2px 0 #8d542b}
+.wallet{display:inline-flex;align-items:center;gap:5px;color:#f9dca3;font-weight:800;white-space:nowrap}
+.reward-banner .wallet{font-size:12px}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shop-card{background:linear-gradient(145deg,#342a40,#232034);border:1px solid #6d5267;border-radius:20px;padding:16px;color:#f6e9d9;text-align:center}
+.shop-portrait{width:min(115px,70%);aspect-ratio:1;margin:auto}
+.shop-card h2{font-size:18px;margin:8px 0 0}
+.shop-card p{color:#d9c5b5;font-size:13px;margin:5px 0 12px}
+.shop-assign{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.shop-assign .secondary,.shop-card .primary{font-size:12px;padding:7px 10px;min-height:34px}
+.earned-coins{color:#ffdf9d!important;font-weight:800}
+.is-hall .notice .wallet{color:#f9dca3}
+/* Each player can read the board from their own side of a shared device. */
+.screen-face.is-playing .topbar,.screen-face.is-playing .page:has(.game-panel) .view-head,.screen-face.is-playing .play-heading,.screen-face.is-playing .keyboard-hint{display:none}
+.screen-face.is-playing .page{max-width:780px;padding:5px 8px;margin:auto}
+.screen-face.is-playing .game-panel{padding:8px}
+.screen-face.is-playing .timer{margin:3px auto 8px}
+.screen-face .play-grid{display:flex;flex-direction:column;gap:8px}
+.screen-face.is-playing .play-grid{min-height:calc(100dvh - 65px)}
+.screen-face .play-zone{flex:1;min-height:0;padding:8px 12px}
+.screen-face .play-zone.two{order:-1;transform:rotate(180deg)}
+.screen-face .zone-head{margin-bottom:4px}
+.screen-face .zone-game-title{display:block;text-align:center;font-weight:800;font-size:12px;color:var(--accent)}
+.screen-face .zone-game-title .app-home-link{display:inline}
+.screen-face .zone-pause{display:grid;place-items:center;border:1px solid #ffffff40;background:#ffffff13;color:inherit;border-radius:9px;width:30px;height:30px}
+.screen-face .zone-controls{display:flex;align-items:center;gap:5px}
+.screen-face .zone-end{display:block;border:1px solid #ffffff40;background:#ffffff13;color:inherit;border-radius:9px;padding:4px 8px;font-size:12px}
+.screen-face .zone-content{align-items:center;gap:6px}
+.screen-face .zone-content .options,.screen-face .zone-content .number-grid,.screen-face .zone-content .memory-grid,.screen-face .zone-content .sum-grid{width:min(100%,330px)}
+.screen-face .zone-content .target-field,.screen-face .zone-content .meter,.screen-face .zone-content .rhythm-track{width:min(100%,360px)}
+.screen-face .maze-board,.screen-face .puzzle-grid{max-width:clamp(95px,calc((100dvh - 320px)/2),215px)}
+.screen-face .reference-grid{max-width:60px}
+.screen-face .dpad{max-width:110px}
+.screen-face .dpad .option{min-height:27px;padding:0}
+.screen-face .tap-btn{height:85px;width:100px}
+.screen-face .zone-note{font-size:11px}
+@media(max-width:620px){
+  .is-playing .view-head .app-home-link{display:inline-block}
+  .nav-wrap{gap:5px}
+  .nav-links{margin-inline-start:0;gap:0}
+  .brand-name{font-size:17px}
+  .brand-name small{font-size:8px}
+  .nav-link{font-size:10px;padding:6px 4px}
+  .sound-toggle{width:29px;height:29px}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shop-card{padding:10px}
+  .modal{padding:16px}
+  .family-player-fields{gap:6px}
+  .player-editor{padding:6px}
+  .zone-portrait{width:24px;height:24px}
+}
+@media(max-width:520px){
+  .family-player-fields{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+  .nav-wrap{padding-inline:6px;gap:3px}
+}
