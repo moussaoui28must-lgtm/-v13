@@ -1,0 +1,23 @@
+/* V14: ملء شاشة الهاتف وخلفية بنفسجية */
+.result-panel,.game-panel,.prize-panel{background:linear-gradient(160deg,#2d2448,#1b1630)!important;color:#f7ead8!important;border-color:#594666!important}
+.result-panel :is(h2,h3,p,small,span){color:#f1e3f5!important}
+.result-score{background:#ffffff12!important;border-color:#6a5688!important}
+.result-score strong{color:#ffe5b0!important}
+body:has(.ludo-panel) .view-head,body:has(.ludo-panel) .ludo-players,body:has(.ludo-panel) .ludo-roll button,body:has(.chess-layout) .view-head,body:has(.chess-help) .chess-help{display:none!important}
+body:has(.ludo-panel) .page,body:has(.chess-layout) .page{max-width:none!important;width:100%!important;padding:0!important;margin:0!important;min-height:calc(100dvh - 65px);display:flex;flex-direction:column;justify-content:center}
+.ludo-panel{padding:0!important;border:0!important;box-shadow:none!important;background:none!important;margin:0!important}
+.ludo-layout,.chess-layout{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+.ludo-board-wrap{position:relative;width:min(100vw,calc(100dvh - 125px))!important;max-width:none!important}
+.ludo-board{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important}
+.ludo-side,.ludo-roll{width:100%;background:none!important;border:0!important;padding:0!important;text-align:center}
+.ludo-board-wrap .ludo-die{position:absolute;left:50%;top:50%;width:64px!important;height:64px!important;margin:-32px 0 0 -32px!important;background:var(--dc)!important;border-radius:14px;touch-action:none;cursor:pointer;z-index:3}
+.ludo-board-wrap .ludo-die i.on{background:#fff!important}
+.ludo-die.spin{animation:v14spin .3s linear infinite}
+@keyframes v14spin{50%{transform:translateY(-22px) rotate(180deg) scale(1.2)}100%{transform:rotate(360deg)}}
+.chess-board-frame{width:min(100vw,calc(100dvh - 210px))!important;max-width:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+.chess-board{width:100%!important;max-width:none!important}
+.chess-info{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;width:100%!important;max-width:none!important;padding:4px!important}
+.chess-info :is(p,.chess-status){width:100%;text-align:center;margin:0!important}
+body.is-arena-play .view-head{padding:2px 8px!important}
+body.is-arena-play .view-title{font-size:13px!important}
+.at-toggle-btn{top:6px!important;left:6px!important;right:auto!important;transform:none!important}

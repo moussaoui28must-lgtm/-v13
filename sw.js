@@ -1,4 +1,4 @@
-const CACHE = 'lamma-shell-v11';
+const CACHE = 'lamma-shell-v11-v14c';
 const ASSETS = ['./','./index.html','./style.css','./adventure.css','./family.css','./chess.css','./cinema.css','./art.js','./worlds.js','./family.js','./music.js','./chess-engine.js','./chess-ui.js','./cinema.js','./app.js','./play.js','./rewards.js','./hero.svg','./celestial.svg','./studio.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));

@@ -16,6 +16,17 @@ const ARENA_DEFAULT={
   ach:{},stats:{},missions:{day:'',list:[]},lastDaily:'',dailyStreak:0
 };
 let arena=loadArena();
+if(!arena.colorsReset){
+  ['jelly','ruby','lime','grape'].forEach((id,i)=>{arena.players[i].skin=id;});
+  arena.colorsReset=true;try{localStorage.setItem(ARENA_STORE,JSON.stringify(arena));}catch{}
+}
+(function migrateHats(){
+  const give=(i,id)=>{const key='hat'+i+':'+id;if(!arena.owned.includes(key))arena.owned.push(key);};
+  const old=arena.owned.filter(x=>x.startsWith('hat:')&&x!=='hat:none').map(x=>x.slice(4));
+  arena.players.forEach((p,i)=>{if(p.hat&&p.hat!=='none')give(i,p.hat);});
+  old.forEach(id=>{if(!arena.players.some(p=>p.hat===id))give(0,id);});
+  arena.owned=arena.owned.filter(x=>!x.startsWith('hat:')||x==='hat:none');
+})();
 function loadArena(){
   try{
     const raw=JSON.parse(localStorage.getItem(ARENA_STORE)||'null');
@@ -36,7 +47,9 @@ const AE=(typeof window!=='undefined'&&window.ArenaEngine)||(typeof ArenaEngine!
 const arenaSkin=id=>AE.SKINS.find(s=>s.id===id)||AE.SKINS[0];
 const arenaHat=id=>AE.HATS.find(h=>h.id===id)||AE.HATS[0];
 const arenaTrail=id=>AE.TRAILS.find(t=>t.id===id)||AE.TRAILS[0];
-const arenaOwned=(k,id)=>arena.owned.includes(k+':'+id);
+const FREE_SKINS=['jelly','ruby','lime','grape'];
+/* القبعات خاصة بكل لاعب، والشخصيات والأثر مشتركة */
+const arenaOwned=(k,id)=>id==='none'||(k==='skin'&&FREE_SKINS.includes(id))||arena.owned.includes((k==='hat'?'hat'+shopPlayer:k)+':'+id);
 const arenaEquipped=(pi,k,id)=>arena.players[pi]&&arena.players[pi][k]===id;
 
 // ── رسم الشخصية على كانفس صغير ────────────────────────────────
@@ -102,7 +115,7 @@ function shopAct(tab,id,price){
     arena.players[shopPlayer][tab]=id;saveArena();soundCue('ui');renderShop();return;
   }
   if(arena.coins<price){soundCue('miss');toast('العملات غير كافية');return;}
-  arena.coins-=price;arena.owned.push(tab+':'+id);arena.players[shopPlayer][tab]=id;
+  arena.coins-=price;arena.owned.push((tab==='hat'?'hat'+shopPlayer:tab)+':'+id);arena.players[shopPlayer][tab]=id;
   saveArena();soundCue('complete');toast('تم الشراء والتجهيز');renderShop();
 }
 
@@ -289,6 +302,8 @@ function arenaSlots(total,humans,names){
       skin=free.length?free[Math.floor(Math.random()*free.length)]:skins[i%skins.length];
       hat=hats[Math.floor(Math.random()*hats.length)];trail='none';
     }
+    /* لا يظهر لاعبان بنفس الشخصية في المباراة */
+    if(used.has(skin))skin=[...FREE_SKINS,...skins].find(x=>!used.has(x))||skin;
     used.add(skin);
     return {i,human:i<humans,name:i<humans?(names[i]||('لاعب '+(i+1))):bots[i%bots.length],skin,hat,trail,team:i};
   });
@@ -390,7 +405,6 @@ function finishArenaMatch(){
       <div class="arena-reward"><span>+${num(reward.coins)} ✦</span><span>+${num(reward.xp)} XP</span></div>
       <div class="result-actions">
         <button class="primary" data-action="arena-again" data-id="${gameId}">${icon('refresh',18)} العب مجدداً</button>
-        <button class="secondary" data-action="arena-list">ألعاب أخرى</button>
         <button class="secondary" data-action="home">الرئيسية</button>
       </div>
     </section>`,'result');
@@ -487,7 +501,7 @@ function renderLudo(){
       <circle cx="-0.07" cy="0.02" r="0.04" fill="#222"/><circle cx="0.09" cy="0.02" r="0.04" fill="#222"/></g>`);
   });
   const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-  const die=`<div class="ludo-die" style="box-shadow:0 0 0 4px ${LUDO_COL[seatNow]},0 8px 20px rgba(0,0,0,.25)">${Array.from({length:9},(_,i)=>`<i class="${(pips[g.face]||[]).includes(i)?'on':''}"></i>`).join('')}</div>`;
+  const die=`<div class="ludo-die ${g.phase==='rolling'?'spin':''}" ${g.phase==='roll'&&ludoIsHuman(seatNow)?'data-action="ludo-roll"':''} style="--dc:${LUDO_COL[seatNow]};box-shadow:0 0 0 4px ${LUDO_COL[seatNow]},0 8px 20px rgba(0,0,0,.25)">${Array.from({length:9},(_,i)=>`<i class="${(pips[g.face]||[]).includes(i)?'on':''}"></i>`).join('')}</div>`;
   const playersHTML=g.players.map(s=>{
     const home=g.tokens[s].filter(p=>p===56).length;
     const act=g.players[g.turn]===s&&g.phase!=='over';
@@ -501,11 +515,11 @@ function renderLudo(){
       <div class="ludo-layout">
         <div class="ludo-board-wrap"><svg viewBox="0 0 15 15" class="ludo-board">${cells.join('')}</svg>
           ${g.phase==='over'?`<div class="ludo-over"><div><div class="ludo-trophy">🏆</div><h3 style="color:${LUDO_COL[g.winner]}">فاز ${esc(g.names[g.winner]||LUDO_NAME[g.winner])}!</h3>
-            <div class="result-actions"><button class="primary" data-action="ludo-new">جولة جديدة</button><button class="secondary" data-action="home">القائمة</button></div></div></div>`:''}
+            <div class="result-actions"><button class="primary" data-action="ludo-new">جولة جديدة</button><button class="secondary" data-action="home">القائمة</button></div></div></div>`:die}
         </div>
         <aside class="ludo-side">
           <div class="ludo-players">${playersHTML}</div>
-          <div class="ludo-roll">${die}<p class="ludo-log">${esc(g.log)}</p>
+          <div class="ludo-roll"><p class="ludo-log">${esc(g.log)}</p>
             <button class="primary" data-action="ludo-roll" ${g.phase!=='roll'||!ludoIsHuman(seatNow)?'disabled':''}>🎲 ارمِ النرد</button></div>
         </aside>
       </div>
