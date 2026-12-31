@@ -16,7 +16,6 @@ const ARENA_DEFAULT={
   ach:{},stats:{},missions:{day:'',list:[]},lastDaily:'',dailyStreak:0
 };
 let arena=loadArena();
-if(Array.isArray(arena.names)&&arena.names.length===4)arenaSetupInitNames(arena.names);
 function loadArena(){
   try{
     const raw=JSON.parse(localStorage.getItem(ARENA_STORE)||'null');
@@ -218,6 +217,7 @@ function arenaRecord(gameId,rank,n){
 const ARENA_DIFFS=[['easy','سهل',0.15],['medium','متوسط',0.6],['hard','صعب',1.0],['legendary','أسطوري',1.35]];
 let arenaSetup={game:null,total:4,humans:1,diff:'medium',names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
 function arenaSetupInitNames(n){arenaSetup.names=n.slice(0,4);}
+if(Array.isArray(arena.names)&&arena.names.length===4)arenaSetupInitNames(arena.names);
 function arenaCardScene(g,idx){
   const a=g.c1||'#9b72f2',b=g.c2||'#2b1e4a';
   const gid='ag_'+g.id;
