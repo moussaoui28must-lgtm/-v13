@@ -21,16 +21,23 @@ function chessPiece(side,kind){
     <path d="M23 58q8 2 15 0" fill="none" stroke="${light?'#fff6db':'#cbbade'}" opacity=".75" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 }
 function stopChessAI(){if(chessTimer!==null){clearTimeout(chessTimer);chessTimer=null;}}
+function chessStoreKey(){return (typeof gameMode!=='undefined'&&gameMode==='duo')?'duoChess':'soloChess';}
+function getSavedChess(){return saved[chessStoreKey()]||null;}
 function renderChessMenu(){
   stopChessAI();
-  show(`${head('شطرنج تاج الأفق','لعبة مستقلة · على نفس الجهاز')}
+  const isDuo=(typeof gameMode!=='undefined'&&gameMode==='duo');
+  const savedMatch=getSavedChess();
+  show(`${head('شطرنج تاج الأفق',isDuo?'لعب ثنائي · مع صديق على نفس الجهاز':'لعب فردي · ضد الكمبيوتر')}
     <section class="chess-menu"><div class="chess-menu-art">${chessPiece('w','n')}${chessPiece('b','k')}</div>
-      <div><h2>اختر طريقة اللعب</h2><p>لوحة بقطع مرسومة بعمق بصري، وقواعد الشطرنج المعتادة.</p>
-      <form id="chessSetup"><label class="field">وضع اللعب<select name="mode" id="chessMode"><option value="ai">ضد الكمبيوتر</option><option value="local">مع صديق</option></select></label>
-      <div id="chessAIOptions"><label class="field">الصعوبة<select name="difficulty"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></label>
-      <label class="field">لونك<select name="human"><option value="w">الأبيض</option><option value="b">الداكن</option></select></label></div>
+      <div><h2>${isDuo?'شطرنج مع صديق':'شطرنج ضد الكمبيوتر'}</h2><p>لوحة بقطع مرسومة بعمق بصري، وقواعد الشطرنج المعتادة.</p>
+      <form id="chessSetup">
+      ${isDuo
+        ? `<input type="hidden" name="mode" value="local"><div class="field-static"><span>وضع اللعب</span><small>مع صديق (ثابت)</small></div>`
+        : `<input type="hidden" name="mode" value="ai"><div class="field-static"><span>وضع اللعب</span><small>ضد الكمبيوتر (ثابت)</small></div>
+           <div id="chessAIOptions"><label class="field">مستوى الصعوبة<select name="difficulty"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></label>
+           <label class="field">لونك<select name="human"><option value="w">الأبيض</option><option value="b">الداكن</option></select></label></div>`}
       <button class="primary" type="submit">ابدأ الشطرنج</button></form>
-      ${saved.chess?'<button class="secondary" data-chess-action="resume">استئناف المباراة المحفوظة</button>':''}
+      ${savedMatch?'<button class="secondary" data-chess-action="resume">استئناف المباراة المحفوظة</button>':''}
       </div></section><details class="chess-rules"><summary>قواعد الملك والكش والتعادل</summary>
       <p>يتحرك الملك مربعًا واحدًا في أي اتجاه آمن، ويمكنه العودة إلى مربع سابق إذا بقي آمنًا. عند الكش يجب إزالة التهديد بنقلة قانونية.</p>
       <p>الكش مات ينهي المباراة بفوز الخصم. إذا لم توجد نقلة قانونية والملك ليس في كش، فالمباراة تعادل.</p>
@@ -44,7 +51,7 @@ function startChess(mode,difficulty,human){
     human:human==='b'?'b':'w',position,keys:[ChessRules.key(position)],past:[],last:null,orientation:'face'};
   chessSelected=-1;chessFocus=-1;chessNotice='';saveChess();renderChess();scheduleChessAI();
 }
-function saveChess(){if(chessState){saved.chess=chessState;save();}}
+function saveChess(){if(chessState){saved[chessStoreKey()]=chessState;save();}}
 function chessFlipped(){return chessState.mode==='ai'?chessState.human==='b':chessState.orientation==='flip'&&chessState.position.turn==='b';}
 function chessCanMove(){return chessState&&(chessState.mode==='local'||chessState.position.turn===chessState.human);}
 function chessStatusText(status){
@@ -158,7 +165,7 @@ function undoChess(){
 document.addEventListener('submit',e=>{
   if(e.target.id!=='chessSetup')return;
   e.preventDefault();const data=new FormData(e.target);
-  if(saved.chess){openModal('chess-new',`${modalHead('بدء مباراة جديدة؟')}<p class="subtle">ستحل المباراة الجديدة محل المباراة المحفوظة.</p>
+  if(getSavedChess()){openModal('chess-new',`${modalHead('بدء مباراة جديدة؟')}<p class="subtle">ستحل المباراة الجديدة محل المباراة المحفوظة.</p>
     <div class="modal-actions"><button class="primary" data-chess-action="confirm-new" data-mode="${data.get('mode')}" data-difficulty="${data.get('difficulty')}" data-human="${data.get('human')}">ابدأ مباراة جديدة</button><button class="secondary" data-action="close-modal">إلغاء</button></div>`);}
   else startChess(data.get('mode'),data.get('difficulty'),data.get('human'));
 });
@@ -167,7 +174,7 @@ document.addEventListener('click',e=>{
   const square=e.target.closest('[data-chess-square]');if(square){selectChess(Number(square.dataset.chessSquare));return;}
   const b=e.target.closest('[data-chess-action]');if(!b||b.disabled)return;
   switch(b.dataset.chessAction){
-    case 'resume':if(saved.chess?.position?.board?.length===64){chessState=saved.chess;chessSelected=-1;renderChess();scheduleChessAI();}break;
+    case 'resume':{const sc=getSavedChess();if(sc?.position?.board?.length===64){chessState=sc;chessSelected=-1;renderChess();scheduleChessAI();}}break;
     case 'confirm-new':closeModal();startChess(b.dataset.mode,b.dataset.difficulty,b.dataset.human);break;
     case 'promote':{const m=chessPromotion.find(x=>x.promotion===b.dataset.piece);chessPromotion=[];closeModal();if(m)commitChess(m);break;}
     case 'claim':showChessClaims();break;

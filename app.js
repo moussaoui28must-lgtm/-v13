@@ -51,7 +51,7 @@ function playerColorVars(i){
   const [c1, c2] = playerColors(i);
   return `--pc:${c1};--pc2:${c2}`;
 }
-let view='gate', filter='الكل', session=null, current=null, game=null, ticker=null, modalType=null, pausedAt=0, toastTimer, autoUntil=0, draw=null, introTimer=null;
+let gameMode=null, view='gate', filter='الكل', session=null, current=null, game=null, ticker=null, modalType=null, pausedAt=0, toastTimer, autoUntil=0, draw=null, introTimer=null;
 let audioCtx=null,activeVoices=0;
 const gameNotes={tap:392,memory:440,math:494,order:349,color:587,reaction:659,timing:415,
   maze:330,sum:466,mosaic:370};
@@ -92,7 +92,7 @@ function toast(s){
 }
 function syncHeader(){
   document.body.classList.toggle('is-gate',view==='gate');
-  const inGame=['play','countdown','arena-play','ludo','chess'].includes(view);
+  const inGame=['play','countdown','arena-play','ludo','chess','xo'].includes(view);
   document.body.classList.toggle('is-in-game',inGame);
   document.body.classList.toggle('is-playing',['play','countdown'].includes(view));
   document.body.classList.toggle('is-arena-play',view==='arena-play');
@@ -126,15 +126,19 @@ function show(html, next){
   if(view==='gate'&&next!=='gate')stopCinema();
   if(view==='intro'&&next!=='intro'&&introTimer){clearTimeout(introTimer);introTimer=null;}
   if(view==='chess'&&next!=='chess')stopChessAI();
+  if(view==='breaker'&&next!=='breaker'&&typeof stopBreaker==='function')stopBreaker();
+  if(view==='colorsprint'&&next!=='colorsprint'&&typeof stopColorSprint==='function')stopColorSprint();
+  if(view==='memoryduo'&&next!=='memoryduo'&&typeof stopMemoryDuo==='function')stopMemoryDuo();
+  const _changed=(view!==next);
   view=next; app.setAttribute('data-skin', ['ready','countdown','play','result'].includes(next)&&current?current.id:'');
   if(current&&['ready','countdown','play','result'].includes(next))app.style.setProperty('--world-image',worldScene(current.id));
-  app.innerHTML=html; syncHeader(); window.scrollTo(0,0);
+  app.innerHTML=html; syncHeader(); if(_changed) window.scrollTo(0,0); if(typeof syncDevBadge==='function') syncDevBadge();
 }
 function card(g){
   return `<button class="game-card" data-skin="${g.id}" data-action="quick" data-id="${g.id}" style="--tile:${g.tile};--tile-ink:${g.ink};--card-world:${esc(worldScene(g.id))}">
     <div class="card-art">${gameArt(g.id)}<span class="card-index">${num(games.indexOf(g)+1)}</span></div>
     <div class="card-body"><h3>${g.name}</h3><p>${g.desc}</p>
-    <div class="card-meta"><span>${icon('clock',15)} ${gameTime(g)}</span><span>${icon('users',15)} أربعة لاعبين</span><span class="go">${icon('arrow',16)}</span></div></div>
+    <div class="card-meta"><span>${icon('clock',15)} ${gameTime(g)}</span><span>${icon('users',15)} ${gameMode==='solo'?'لاعب واحد':(gameMode==='multi'?'4 لاعبين':'لاعبان')}</span><span class="go">${icon('arrow',16)}</span></div></div>
   </button>`;
 }
 function gameTime(g){
@@ -143,7 +147,7 @@ function gameTime(g){
   return (timed[g.id]||g.time)+' أو مستمر';
 }
 function renderGate(){
-  stopTicker();session=null;game=null;current=null;
+  stopTicker();gameMode=null;session=null;game=null;current=null;
   show(`<section class="gate">
     <div class="cinema-stage" aria-hidden="true"><div id="cinemaFrame0" class="cinema-frame"></div><div id="cinemaFrame1" class="cinema-frame"></div><div class="gate-aurora"></div><div class="gate-sparkles">${Array.from({length:22},(_,i)=>`<i style="--x:${(i*47+9)%96}%;--y:${(i*31+11)%88}%;--d:${(i%7)*0.45}s;--s:${2+(i%3)*1.4}px"></i>`).join('')}</div></div>
     <div class="gate-inner" id="gateControls">
@@ -151,8 +155,12 @@ function renderGate(){
       <button class="gate-settings" data-action="settings">${icon('settings',19)} الإعدادات</button></div>
       <div class="gate-stage"><div class="gate-copy"><span class="gate-kicker">صالة التحدّي المحلية</span>
       <h1 class="gate-royal-name">دار ماني</h1><div class="royal-divider" aria-hidden="true"><span></span><b>◆</b><span></span></div>
-      <button class="gate-enter" data-action="enter">${icon('play',20)} ادخل الساحة ${icon('arrow',19)}</button></div></div>
-      <div class="gate-controls"><span>إعدادات الدخول</span>${settingButtons()}<button class="gate-reset-btn" data-action="reset-all">${icon('refresh',16)} إعادة اللعبة</button></div>
+      <div class="gate-modes" aria-label="اختر نمط اللعب">
+      <button type="button" class="gate-enter mode-solo" data-action="enter-mode" data-id="solo">${icon('play',19)} اللعب فردي ${icon('arrow',18)}</button>
+      <button type="button" class="gate-enter mode-duo" data-action="enter-mode" data-id="duo">${icon('users',19)} اللعب ثنائي ${icon('arrow',18)}</button>
+      <button type="button" class="gate-enter mode-multi" data-action="enter-mode" data-id="multi">${icon('users',19)} اللعب الجماعي (4 لاعبين)</button>
+      </div></div></div>
+      <div class="gate-controls"><span>إعدادات الدخول</span>${settingButtons()}<div class="gate-dev-badge" data-no-i18n="1" aria-label="Developer"><span class="dev-star">✦</span><span class="dev-label">${(localStorage.getItem('lamma.lang')==='en')?'Developer:':'المطور:'}</span><strong class="dev-name">${(localStorage.getItem('lamma.lang')==='en')?'Abdallah moussaoui':'عبد الله موساوي'}</strong></div><button class="gate-reset-btn" data-action="reset-all">${icon('refresh',16)} إعادة اللعبة</button></div>
     </div></section>`,'gate');startCinema();
 }
 function settingButtons(){
@@ -173,24 +181,37 @@ function enterArena(){
   soundCue('start');introTimer=setTimeout(()=>{if(view==='intro'){introTimer=null;renderHome();}},reduced?350:2500);
 }
 function renderHome(){
+  if(!gameMode)gameMode='solo';
+  const isSolo=gameMode==='solo';
+  const isMulti=gameMode==='multi';
   const list=games.filter(g=>filter==='الكل'||g.cat===filter);
   const arenaList=AE.GAMES.filter(g=>g.kind==='arcade');
   const showArena=filter==='الكل'||filter==='ألعاب التحدي';
-  const totalGames=games.length+arenaList.length;
-  show(`<section class="hub-banner"><div><span class="eyebrow">${icon('users',15)} لعب محلي · أربعة لاعبين</span>
-    <h1>اختر كأسك</h1><p>اختر كأساً واترك له ترتيب المباريات تلقائياً.</p></div>
-    <div class="hub-banner-art">${cupDisplay(cups[3],'banner')}</div></section>
-  <button class="chess-banner" data-action="chess"><span class="chess-banner-icon">${chessPiece('w','k')}</span><span><small>لعبة مستقلة</small><strong>شطرنج تاج الأفق</strong><em>ضد الكمبيوتر أو صديق على نفس الجهاز</em></span>${icon('arrow',21)}</button>
-  <button class="chess-banner ludo-banner" data-action="ludo"><span class="chess-banner-icon">🎲</span><span><small>لعبة مستقلة</small><strong>لودو النجوم</strong><em>حتى 4 لاعبين · بشر وحاسوب</em></span>${icon('arrow',21)}</button>
-  <section aria-labelledby="cupTitle"><div class="section-head"><div><h2 id="cupTitle">كؤوس المنافسة</h2><p>كل كأس يجمع ألعاباً مختلفة بترتيب عشوائي.</p></div></div>
+  const totalGames=games.length+arenaList.length+(isSolo?0:1);
+  const xoBanner=isMulti?'':`<button class="chess-banner xo-banner" data-action="xo"><span class="chess-banner-icon"><span style="color:#35e0ff">X</span><span style="color:#ff5d8f">O</span></span><span><small>لعبة مستقلة</small><strong>إكس أو (X و O)</strong><em>${isSolo?'ضد الكمبيوتر · مرنة مع تبديل الرموز':'مع صديق · دون روبوت'}</em></span>${icon('arrow',21)}</button>`;
+  const modeExtraBanners=isSolo
+    ? `<button class="chess-banner g2048-banner" data-action="g2048"><span class="chess-banner-icon g2048-icon">2048</span><span><small>لعبة مستقلة</small><strong>2048 الملكي</strong><em>ادمج الأرقام ووصل إلى 2048</em></span>${icon('arrow',21)}</button>
+       <button class="chess-banner breaker-banner" data-action="breaker"><span class="chess-banner-icon">💎</span><span><small>لعبة مستقلة</small><strong>كاسر البلورات</strong><em>أركيد سريع مع هدايا ومستويات</em></span>${icon('arrow',21)}</button>`
+    : '';
+  const cupsSection=isSolo?'':`<section aria-labelledby="cupTitle"><div class="section-head"><div><h2 id="cupTitle">كؤوس المنافسة</h2><p>${isMulti?'كل كأس يجمع ألعاباً مختلفة لـ 4 لاعبين.':'كل كأس يجمع ألعاباً مختلفة للاعبين.'}</p></div></div>
     <div class="cup-grid">${cups.map(c=>`<button class="cup-card" data-action="cup" data-id="${c.id}" style="--cup-bg:${c.bg};--cup-accent:${c.colors[1]}">
-      <div class="cup-visual">${cupDisplay(c)}</div><div class="cup-info"><strong>${c.name}</strong><span>${num(c.count)} ${c.count>=11?'لعبة':'ألعاب'}</span><p>${c.desc}</p></div></button>`).join('')}</div></section>
+      <div class="cup-visual">${cupDisplay(c)}</div><div class="cup-info"><strong>${c.name}</strong><span>${num(c.count)} ${c.count>=11?'لعبة':'ألعاب'}</span><p>${c.desc}</p></div></button>`).join('')}</div></section>`;
+  show(`<section class="hub-banner"><div><span class="eyebrow">${icon('users',15)} ${isSolo?'لعب فردي · لاعب واحد':(isMulti?'لعب جماعي · 4 لاعبين':'لعب ثنائي · لاعبان')}</span>
+    <h1>${isSolo?'دار ماني':'اختر كأسك'}</h1>${isSolo?'':`<p>${isMulti?'اختر كأساً أو لعبة مباشرة لـ 4 لاعبين.':'اختر كأساً أو لعبة مباشرة للاعبين.'}</p>`}</div>
+    <div class="hub-banner-art">${cupDisplay(cups[3],'banner')}</div></section>
+  ${isMulti?'':`<button class="chess-banner" data-action="chess"><span class="chess-banner-icon">${chessPiece('w','k')}</span><span><small>لعبة مستقلة</small><strong>شطرنج تاج الأفق</strong><em>${isSolo?'ضد الكمبيوتر':'مع صديق على نفس الجهاز'}</em></span>${icon('arrow',21)}</button>`}
+  <button class="chess-banner ludo-banner" data-action="ludo"><span class="chess-banner-icon">🎲</span><span><small>لعبة مستقلة</small><strong>لودو النجوم</strong><em>${isSolo?'لعب فردي ضد الروبوتات':(isMulti?'4 لاعبين · دون روبوت':'لاعبان · دون روبوت')}</em></span>${icon('arrow',21)}</button>
+  ${xoBanner}
+  ${modeExtraBanners}
+  ${cupsSection}
   <section aria-labelledby="libraryTitle">
-    <div class="section-head"><div><h2 id="libraryTitle">مكتبة الألعاب</h2><p>أو اختر لعبة منفردة للعب مباشرة.</p></div>
+    <div class="section-head"><div><h2 id="libraryTitle">مكتبة الألعاب</h2><p>${isSolo?'اختر لعبتك وابدأ اللعب فوراً.':'أو اختر لعبة منفردة للعب مباشرة.'}</p></div>
     <span class="count-pill">${icon('grid',14)} ${num(totalGames)} لعبة</span></div>
     <div class="filters" aria-label="تصنيف الألعاب">${categories.map(c=>`<button class="filter ${c===filter?'active':''}" data-action="filter" data-id="${c}" aria-pressed="${c===filter}">${c}</button>`).join('')}</div>
-    <div class="game-grid">${list.map(g=>card(g)).join('')}${showArena?arenaList.map(arenaGameCard).join(''):''}</div>
-  </section><footer class="footer">دار ماني · ألعاب تنافسية محلية للاعبين</footer>`,'home');
+    <div class="game-grid">${list.map(g=>card(g)).join('')}${showArena?arenaList.map(arenaGameCard).join(''):''}${!isSolo?`<button class="game-card arena-card memoryduo-lib-card" data-action="memoryduo" style="--tile:#10b981;--tile-ink:#fff">
+      <div class="card-art memoryduo-card-art"><span class="arena-emoji">🃏</span><span class="card-index">25</span></div>
+      <div class="card-body"><h3>ذاكرة الأزواج</h3><p>اقلب البطاقات واجمع أكبر عدد من الأزواج</p><div class="card-meta"><span>${isMulti?'4 لاعبين · دون روبوت':'لاعبان · دون روبوت'}</span></div></div></button>`:''}</div>
+  </section><footer class="footer">دار ماني · ${isSolo?'اللعب الفردي':'اللعب الثنائي'}</footer>`,'home');
 }
 function openModal(type, html){
   if(modalType) closeModal();
@@ -212,20 +233,25 @@ function closeModal(){
 }
 function modalHead(title){return `<div class="modal-head"><h2 id="modalTitle">${title}</h2><button class="icon-btn" data-action="close-modal" aria-label="إغلاق">${icon('close',18)}</button></div>`}
 function setup(type,id=null){
-  const title=gameById(id).name, cnt=[2,3,4].includes(Number(saved.playerCount))?Number(saved.playerCount):4;
-  openModal('setup',`${modalHead(title)}<p class="subtle">اختر عدد اللاعبين وأدخل أسماءهم للبدء على نفس الجهاز.</p>
+  const title=gameById(id).name;
+  const isSolo=gameMode==='solo';
+  const isMulti=gameMode==='multi';
+  const cnt=isSolo?1:(isMulti?4:2);
+  openModal('setup',`${modalHead(title)}<p class="subtle">${isSolo?'أدخل اسمك للبدء في اللعب الفردي.':(isMulti?'أدخل أسماء اللاعبين الأربعة للبدء على نفس الجهاز.':'أدخل اسم اللاعب الأول والثاني للبدء على نفس الجهاز.')}</p>
     <form id="setupForm" data-type="${type}" data-id="${id||''}">
-    ${playerCountSelect(cnt)}
+    <input type="hidden" name="playerCount" value="${cnt}">
     ${playerFields(cnt)}
     <label class="field">نمط اللعب<select name="length"><option value="endless">مستمر بلا حد</option><option value="timed">جولة محددة</option></select></label>
-    <p class="setup-note">في اللعب المستمر تتجدد التحديات حتى تختارا إنهاء الجولة.</p>
+    <p class="setup-note">${isSolo?'في اللعب المستمر تتجدد التحديات حتى تنهي الجولة.':'في اللعب المستمر تتجدد التحديات حتى تختارا إنهاء الجولة.'}</p>
     <div class="modal-actions"><button class="primary" type="submit">متابعة ${icon('arrow',17)}</button><button class="secondary" type="button" data-action="close-modal">إلغاء</button></div></form>`);
 }
 function setupCup(id){
+  if(gameMode==='solo')return;
   const c=cupById(id);if(!c)return;
-  const cnt=[2,3,4].includes(Number(saved.playerCount))?Number(saved.playerCount):4;
+  const isMulti=gameMode==='multi';
+  const cnt=isMulti?4:2;
   openModal('cup-setup',`${modalHead(c.name)}<p class="subtle">${c.desc} تتحدد المباريات قبل البداية.</p>
-    <form id="cupForm" data-id="${id}">${playerCountSelect(cnt)}${playerFields(cnt)}
+    <form id="cupForm" data-id="${id}"><input type="hidden" name="playerCount" value="${cnt}"><div class="field-static"><span>عدد اللاعبين</span><small>${isMulti?'4 لاعبين (ثابت)':'لاعبان (ثابت)'}</small></div>${playerFields(cnt)}
       <label class="field">طريقة اختيار الألعاب<select name="selection"><option value="random">عشوائي بواسطة الكأس</option><option value="custom">أختار الألعاب بنفسي</option></select></label>
       <label class="field">شرط الفوز بالكأس<select name="goal"><option value="0">أعلى نقاط البطولة</option><option value="1">أول فوز</option><option value="2">أول من يفوز مرتين</option><option value="3">أول من يفوز 3 مرات</option><option value="5">أول من يفوز 5 مرات</option></select></label>
       <p class="setup-note">اختارا أعلى مجموع من النقاط أو عدد الانتصارات المطلوب. عند اللعب بالنقاط يمنح الفوز 3 نقاط والتعادل نقطة لكل لاعب. تبدأ المباريات تلقائياً.</p>
@@ -310,7 +336,7 @@ function goalReached(){return !!session?.goal&&session.victories.some(n=>n>=sess
 function scoreStrip(raw=null){
   const n=sessionPlayerCount();
   const scores=raw||(session.goal?session.victories:session.points);
-  const cls=n===2?'two':n===3?'three':'four';
+  const cls=n===1?'one':n===2?'two':n===3?'three':'four';
   return `<div class="score-strip ${cls}">
     ${Array.from({length:n},(_,i)=>`<div class="score-person" style="${playerColorVars(i)}"><div><div class="score-name">${esc(session.names[i]||('لاعب '+(i+1)))}</div><div class="score-num">${num(scores[i]||0)}</div></div></div>`).join('')}
     <div class="round-label">${session.mode==='tournament'?`الجولة ${num(session.round+1)} ${session.goal?`· الهدف ${num(session.goal)} فوز`:`من ${num(session.total)}`}`:'لعب مباشر'}</div>
@@ -360,11 +386,11 @@ function finishGame(){
     session.awarded=true;saved.champ++;
   }
   save();game=null;
-  const result=winner===null?'تعادل اللاعبون':`فاز ${esc(session.names[winner])}`;
+  const result=n===1?'انتهت الجولة':(winner===null?'تعادل اللاعبون':`فاز ${esc(session.names[winner])}`);
   const tour=session.mode==='tournament', last=tour&&(session.goal?goalReached():session.round+1>=session.total);
   const tie=last&&new Set(activePts).size===1;
   const next=last?(tie?'جولة فاصلة':'عرض كأس البطولة'):'المباراة التالية';
-  const rcls=n===2?'two':n===3?'three':'four';
+  const rcls=n===1?'one':n===2?'two':n===3?'three':'four';
   show(`${head('نتيجة اللعبة',current.name)}${tour?scoreStrip():''}
     <section class="result-panel"><div class="result-icon">${icon(winner===null?'users':'trophy',38)}</div>
     <h2>${result}</h2><p>${gameCheer(current.id)}</p>
@@ -428,6 +454,7 @@ function isGameActive(){
   if(view==='arena-play') return true;
   if(typeof ludo!=='undefined' && ludo && ludo.phase!=='over') return true;
   if(view==='chess' && typeof chessState!=='undefined' && chessState && typeof chessResult==='function' && !chessResult(chessState).end) return true;
+  if(view==='g2048' || view==='breaker' || view==='memoryduo' || view==='xo') return true;
   return false;
 }
 function leaveTo(destination='home',force=false){
@@ -444,8 +471,17 @@ function leaveTo(destination='home',force=false){
   else if(typeof ludoTimer!=='undefined') clearTimeout(ludoTimer);
   if(typeof ludo!=='undefined') ludo=null;
   if(typeof stopChessAI==='function') stopChessAI();
+  if(typeof stopXOAI==='function') stopXOAI();
+  if(typeof stopBreaker==='function') stopBreaker();
+  if(typeof stopColorSprint==='function') stopColorSprint();
+  if(typeof stopMemoryDuo==='function') stopMemoryDuo();
   if(destination==='gate')renderGate();
   else if(destination==='chess')renderChessMenu();
+  else if(destination==='xo'&&typeof renderXOMenu==='function')renderXOMenu();
+  else if(destination==='g2048'&&typeof startG2048==='function')startG2048();
+  else if(destination==='breaker'&&typeof startBreaker==='function')startBreaker();
+  else if(destination==='colorsprint'&&typeof renderColorSprintMenu==='function')renderColorSprintMenu();
+  else if(destination==='memoryduo'&&typeof renderMemoryDuoMenu==='function')renderMemoryDuoMenu();
   else if(destination==='ludo')renderLudoMenu();
   else if(destination==='shop')renderShop();
   else if(destination==='cups')renderCups();
@@ -483,22 +519,37 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
   if(e.target.id==='arenaForm'){
     e.preventDefault();const data=new FormData(e.target);
+    const g=AE.gameOf(arenaSetup.game);
+    const isDuo=gameMode==='duo';
+    const isMulti=gameMode==='multi';
     const names=savePlayerNames([0,1,2,3].map(i=>String(data.get('p'+(i+1))||'').trim().slice(0,18)||playerPrefs()[i].name));
-    arenaSetup.total=Number(data.get('total'))||4;
-    arenaSetup.humans=Math.min(Number(data.get('humans'))||1,arenaSetup.total);
-    arenaSetup.diff=data.get('diff')||'medium';
+    if(isMulti){
+      arenaSetup.total=4;arenaSetup.humans=4;arenaSetup.diff='medium';
+    }else if(isDuo){
+      arenaSetup.total=2;arenaSetup.humans=2;arenaSetup.diff='medium';
+    }else{
+      const reqTotal=Number(data.get('total'))||4;
+      const allowed=g?.teams?[2,4]:(g?.sizes||[2,3,4]);
+      arenaSetup.total=allowed.includes(reqTotal)?reqTotal:allowed[0];
+      arenaSetup.humans=1;
+      arenaSetup.diff=data.get('diff')||'medium';
+    }
     closeModal();startArenaMatch();return;
   }
   if(e.target.id==='ludoForm'){
     e.preventDefault();const data=new FormData(e.target);
+    const isDuo=gameMode==='duo';
+    const isMulti=gameMode==='multi';
     const names=savePlayerNames([0,1,2,3].map(i=>String(data.get('p'+(i+1))||'').trim().slice(0,18)||playerPrefs()[i].name));
-    closeModal();startLudo(Number(data.get('total'))||4,Number(data.get('humans'))||1,data.get('diff')||'medium',names);return;
+    const total=isMulti?4:(isDuo?2:(Number(data.get('total'))||4));
+    const humans=isMulti?4:(isDuo?2:1);
+    const diff=(isDuo||isMulti)?'medium':(data.get('diff')||'medium');
+    closeModal();startLudo(total,humans,diff,names);return;
   }
   if(e.target.id==='cupForm'){
     e.preventDefault();const data=new FormData(e.target),c=cupById(e.target.dataset.id);
     if(!c)return;
-    const count=[2,3,4].includes(Number(data.get('playerCount')))?Number(data.get('playerCount')):4;
-    saved.playerCount=count;save();
+    const count=gameMode==='multi'?4:2;
     const names=readPlayers(data).slice(0,count);
     const goal=[0,1,2,3,5].includes(Number(data.get('goal')))?Number(data.get('goal')):0;
     closeModal();session={mode:'tournament',cup:c.id,count,names,goal,victories:Array(count).fill(0),total:c.count,round:0,points:Array(count).fill(0),used:[],history:[],selection:data.get('selection'),selected:[],queue:[],tiebreak:false,awarded:false};
@@ -508,8 +559,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='setupForm')return;
   e.preventDefault();
   const form=e.target, data=new FormData(form), type=form.dataset.type, id=form.dataset.id;
-  const count=[2,3,4].includes(Number(data.get('playerCount')))?Number(data.get('playerCount')):4;
-  saved.playerCount=count;save();
+  const count=gameMode==='solo'?1:(gameMode==='multi'?4:2);
   const names=readPlayers(data).slice(0,count);
   const total=1;
   closeModal();
@@ -526,9 +576,34 @@ document.addEventListener('click',e=>{
   const action=b.dataset.action,id=b.dataset.id;
   if(['enter','gate','settings','screen-mode','cup','quick','filter','home','countdown','skip-draw'].includes(action))soundCue('ui');
   switch(action){
+    case 'enter-mode':
+      if(id==='solo'||id==='duo'||id==='multi'){
+        gameMode=id;
+        if(typeof switchArenaMode==='function')switchArenaMode(id);
+        enterArena();
+      }
+      break;
     case 'enter':enterArena();break;
+    case 'set-lang':if(typeof setLang==='function')setLang(id);break;
     case 'skip-intro':if(view==='intro')renderHome();break;
     case 'chess':leaveTo('chess');break;
+    case 'xo':leaveTo('xo');break;
+    case 'g2048':leaveTo('g2048');break;
+    case 'g2048-dir':if(typeof g2048Move==='function')g2048Move(id);break;
+    case 'g2048-undo':if(typeof g2048Undo==='function')g2048Undo();break;
+    case 'g2048-keep':if(typeof g2048State!=='undefined'&&g2048State){g2048State.keepPlaying=true;renderG2048();}break;
+    case 'g2048-restart':if(typeof startG2048==='function')startG2048();break;
+    case 'breaker':leaveTo('breaker');break;
+    case 'breaker-restart':if(typeof startBreaker==='function')startBreaker();break;
+    case 'colorsprint':leaveTo('colorsprint');break;
+    case 'cs-pick':if(typeof csPick==='function')csPick(Number(b.dataset.p),b.dataset.c);break;
+    case 'cs-replay':if(typeof csState!=='undefined'&&csState)startColorSprint(csState.names,csState.count,csState.target);else renderColorSprintMenu();break;
+    case 'memoryduo':leaveTo('memoryduo');break;
+    case 'md-flip':if(typeof mdFlip==='function')mdFlip(Number(id));break;
+    case 'md-replay':if(typeof mdState!=='undefined'&&mdState)startMemoryDuo(mdState.names,mdState.count);else renderMemoryDuoMenu();break;
+    case 'xo-swap':if(typeof xoNextRound==='function')xoNextRound(true);break;
+    case 'xo-replay':if(typeof xoNextRound==='function')xoNextRound(false);break;
+    case 'open-keybind-editor':if(typeof openKeybindEditor==='function')openKeybindEditor();break;
     case 'ludo':leaveTo('ludo');break;
     case 'shop':leaveTo('shop');break;
     case 'cups':leaveTo('cups');break;
@@ -592,7 +667,7 @@ document.addEventListener('click',e=>{
     case 'close-modal':closeModal();break;
     case 'confirm-leave':leaveTo(b.dataset.dest,true);break;
     case 'reset-all':
-      openModal('reset-all',`${modalHead('إعادة اللعبة إلى الصفر؟')}<p class="subtle">سيتم حذف كل التقدم والعملات والكؤوس والإنجازات والمهام والأسماء المحفوظة نهائياً.</p>
+      openModal('reset-all',`${modalHead('إعادة اللعبة إلى الصفر؟')}<p class="subtle">سيتم حذف كل التقدم والعملات والكؤوس والإنجازات والمهام والأسماء وتخصيصات الأزرار في الأوضاع الثلاثة (الفردي والثنائي والجماعي) نهائياً.</p>
         <div class="modal-actions"><button type="button" class="primary" id="confirmResetAllBtn" data-action="confirm-reset-all">نعم، إعادة اللعبة</button>
         <button type="button" class="secondary" data-action="close-modal">إلغاء</button></div>`);
       const _rb=document.getElementById('confirmResetAllBtn');
@@ -638,16 +713,29 @@ function performFullReset(){
   try{
     localStorage.removeItem('lamma.progress.v1');
     localStorage.removeItem('lamma.arena.v1');
+    localStorage.removeItem('lamma.arena.solo.v1');
+    localStorage.removeItem('lamma.arena.duo.v1');
+    localStorage.removeItem('lamma.arena.multi.v1');
     localStorage.clear();
   }catch{}
   try{sessionStorage.clear();}catch{}
   try{stopTicker();}catch{}
+  try{if(typeof stopXOAI==='function')stopXOAI();}catch{}
+  try{if(typeof stopBreaker==='function')stopBreaker();}catch{}
+  try{if(typeof stopColorSprint==='function')stopColorSprint();}catch{}
+  try{if(typeof stopMemoryDuo==='function')stopMemoryDuo();}catch{}
+  try{if(typeof breakerState!=='undefined')breakerState=null;}catch{}
+  try{if(typeof g2048State!=='undefined')g2048State=null;}catch{}
+  try{if(typeof csState!=='undefined')csState=null;}catch{}
+  try{if(typeof mdState!=='undefined')mdState=null;}catch{}
   try{if(typeof stopChessAI==='function')stopChessAI();}catch{}
   try{if(typeof stopArenaCinematic==='function')stopArenaCinematic();}catch{}
-  try{if(typeof arenaRun!=='undefined'&&arenaRun?.raf){cancelAnimationFrame(arenaRun.raf);arenaRun.raf=null;}}catch{}
+  try{if(typeof arenaRun!=='undefined'){if(arenaRun?.raf)cancelAnimationFrame(arenaRun.raf);arenaRun=null;}}catch{}
+  try{if(typeof arenaCupMode!=='undefined')arenaCupMode=false;}catch{}
   try{if(typeof ludo!=='undefined')ludo=null;}catch{}
   try{if(typeof chessState!=='undefined')chessState=null;}catch{}
-  session=null;current=null;game=null;draw=null;filter='الكل';pausedAt=0;autoUntil=0;
+  try{if(typeof xoState!=='undefined')xoState=null;}catch{}
+  gameMode=null;session=null;current=null;game=null;draw=null;filter='الكل';pausedAt=0;autoUntil=0;
   saved={played:0,wins:0,champ:0,sound:true,music:true,musicVolume:45,background:true,vibration:true,screenMode:'auto',playerCount:4};
   try{
     if(typeof ARENA_DEFAULT!=='undefined'){
@@ -655,12 +743,18 @@ function performFullReset(){
       if(typeof arenaSetup!=='undefined')arenaSetup={game:null,total:4,humans:1,diff:'medium',names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4']};
     }
   }catch{}
+  try{if(typeof applyKeybindsToEngine==='function')applyKeybindsToEngine();}catch{}
   try{save();}catch{}
-  try{if(typeof saveArena==='function')saveArena();}catch{}
+  try{
+    localStorage.removeItem('lamma.arena.v1');
+    localStorage.removeItem('lamma.arena.solo.v1');
+    localStorage.removeItem('lamma.arena.duo.v1');
+    localStorage.removeItem('lamma.arena.multi.v1');
+  }catch{}
   try{syncHeader();}catch{}
   try{closeModal();}catch{}
-  try{renderGate();}catch{}
-  try{toast('✓ تمت إعادة اللعبة إلى الصفر بنجاح');}catch{}
-  openModal('reset-done',`${modalHead('تمت إعادة اللعبة')}<p class="subtle">تم حذف كل التقدم والعملات والكؤوس والإنجازات والأسماء المحفوظة. يمكنك البدء من جديد الآن.</p>
+  try{renderGate();window.scrollTo(0,0);}catch{}
+  try{toast('✓ تمت إعادة اللعبة إلى الصفر في جميع الأوضاع');}catch{}
+  openModal('reset-done',`${modalHead('تمت إعادة اللعبة')}<p class="subtle">تم حذف كل التقدم والعملات والكؤوس والإنجازات والمهام والأسماء المحفوظة وتخصيصات الأزرار في اللعب الفردي والثنائي والجماعي.</p>
     <div class="modal-actions"><button type="button" class="primary" data-action="close-modal">حسناً</button></div>`);
 }

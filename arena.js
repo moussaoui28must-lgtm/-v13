@@ -3,7 +3,13 @@
 //  ألعاب ألعاب التحدي، لودو النجوم، والفيديو السينمائي.
 //  كل شيء فوق دار ماني دون تغيير ستايلها.
 // ═══════════════════════════════════════════════════════════════
-const ARENA_STORE='lamma.arena.v1';
+let ARENA_STORE='lamma.arena.solo.v1';
+function arenaStoreKey(mode){
+  const m=mode||(typeof gameMode!=='undefined'?gameMode:null);
+  if(m==='duo')return 'lamma.arena.duo.v1';
+  if(m==='multi')return 'lamma.arena.multi.v1';
+  return 'lamma.arena.solo.v1';
+}
 const ARENA_DEFAULT={
   coins:150,xp:0,cups:0,wins:0,plays:0,totalCoins:150,
   owned:['skin:jelly','hat:none','trail:none'],
@@ -27,9 +33,10 @@ if(!arena.colorsReset){
   old.forEach(id=>{if(!arena.players.some(p=>p.hat===id))give(0,id);});
   arena.owned=arena.owned.filter(x=>!x.startsWith('hat:')||x==='hat:none');
 })();
-function loadArena(){
+function loadArena(mode){
+  const key=arenaStoreKey(mode);
   try{
-    const raw=JSON.parse(localStorage.getItem(ARENA_STORE)||'null');
+    const raw=JSON.parse(localStorage.getItem(key)||'null');
     if(raw&&typeof raw==='object'){
       const p={...ARENA_DEFAULT,...raw};
       if(!Array.isArray(p.players)||p.players.length!==4)p.players=JSON.parse(JSON.stringify(ARENA_DEFAULT.players));
@@ -42,7 +49,28 @@ function loadArena(){
   }catch{}
   return JSON.parse(JSON.stringify(ARENA_DEFAULT));
 }
-function saveArena(){try{localStorage.setItem(ARENA_STORE,JSON.stringify(arena));}catch{}}
+function saveArena(){try{localStorage.setItem(arenaStoreKey(),JSON.stringify(arena));}catch{}}
+function switchArenaMode(mode){
+  ARENA_STORE=arenaStoreKey(mode);
+  arena=loadArena(mode);
+  if(typeof shopPlayer!=='undefined')shopPlayer=0;
+  if(!arena.colorsReset){
+    ['jelly','ruby','lime','grape'].forEach((id,i)=>{if(arena.players[i])arena.players[i].skin=id;});
+    arena.colorsReset=true;saveArena();
+  }
+  const give=(i,id)=>{const key='hat'+i+':'+id;if(!arena.owned.includes(key))arena.owned.push(key);};
+  const old=arena.owned.filter(x=>x.startsWith('hat:')&&x!=='hat:none').map(x=>x.slice(4));
+  arena.players.forEach((p,i)=>{if(p.hat&&p.hat!=='none')give(i,p.hat);});
+  old.forEach(id=>{if(!arena.players.some(p=>p.hat===id))give(0,id);});
+  arena.owned=arena.owned.filter(x=>!x.startsWith('hat:')||x==='hat:none');
+  if(typeof arenaSetup!=='undefined'&&arenaSetup){
+    const prefs=typeof playerPrefs==='function'?playerPrefs().map(x=>x.name):['لاعب 1','لاعب 2','لاعب 3','لاعب 4'];
+    arenaSetup.names=prefs.slice();
+    if(mode==='duo'){arenaSetup.total=2;arenaSetup.humans=2;}
+    else if(mode==='multi'){arenaSetup.total=4;arenaSetup.humans=4;}
+    else{arenaSetup.humans=1;}
+  }
+}
 const AE=(typeof window!=='undefined'&&window.ArenaEngine)||(typeof ArenaEngine!=='undefined'?ArenaEngine:null);
 const arenaSkin=id=>AE.SKINS.find(s=>s.id===id)||AE.SKINS[0];
 const arenaHat=id=>AE.HATS.find(h=>h.id===id)||AE.HATS[0];
@@ -77,6 +105,10 @@ function coinPill(){return `<span class="wallet"><span class="coin-icon">✦</sp
 let shopTab='skin',shopPlayer=0;
 const SHOP_TABS=[['skin','الشخصيات','🧑‍🎤'],['hat','القبعات','🎩'],['trail','الأثر','✨']];
 function renderShop(){
+  const isSolo=(typeof gameMode!=='undefined'&&gameMode==='solo');
+  const isMulti=(typeof gameMode!=='undefined'&&gameMode==='multi');
+  const maxShopPlayers=isSolo?1:(isMulti?4:2);
+  if(shopPlayer>=maxShopPlayers)shopPlayer=0;
   const p=arena.players[shopPlayer]||arena.players[0];
   const items=shopTab==='skin'?AE.SKINS:shopTab==='hat'?AE.HATS:AE.TRAILS;
   const cards=items.map(it=>{
@@ -93,10 +125,10 @@ function renderShop(){
       <button class="${cls}" data-action="shop-act" data-tab="${shopTab}" data-id="${it.id}" data-price="${it.price}" ${on?'disabled':''}>${label}</button>
     </div>`;
   }).join('');
-  show(`${head('المتجر','اختر شخصيتك وديكوراتك — العملة موحّدة لكل اللاعبين.')}
+  show(`${head('المتجر',isSolo?'متجر اللعب الفردي المستقل.':(isMulti?'متجر اللعب الجماعي (4 لاعبين) المستقل.':'متجر اللعب الثنائي المستقل.'))}
     <div class="shop-layout">
       <aside class="shop-current">
-        <div class="shop-player-tabs">${[0,1,2,3].map(i=>`<button class="ptab ${i===shopPlayer?'active':''}" data-action="shop-player" data-id="${i}">اللاعب ${num(i+1)}</button>`).join('')}</div>
+        ${maxShopPlayers>1?`<div class="shop-player-tabs">${Array.from({length:maxShopPlayers},(_,i)=>`<button class="ptab ${i===shopPlayer?'active':''}" data-action="shop-player" data-id="${i}">اللاعب ${num(i+1)}</button>`).join('')}</div>`:''}
         <div class="shop-preview">${heroCanvas(p.skin,p.hat,p.trail,150,180)}</div>
         <strong class="shop-cur-name">${arenaSkin(p.skin).name}</strong>
         <span class="subtle">${arenaHat(p.hat).name} · ${arenaTrail(p.trail).name}</span>
@@ -258,7 +290,7 @@ function arenaGameCard(g){
   return `<button class="game-card arena-card" data-action="arena-pick" data-id="${g.id}" style="--tile:${g.c1};--tile-c2:${g.c2||'#261c3d'};--tile-ink:#fff">
     <div class="card-art">${arenaCardScene(g,idx>=0?idx:0)}<span class="arena-emoji">${g.icon}</span><span class="card-index">${num(orderNum)}</span></div>
     <div class="card-body"><h3>${g.name}</h3><p>${g.desc}</p>
-      <div class="card-meta"><span>${icon('users',15)} ${g.sizes.join(' / ')} لاعبين</span><span class="go">${icon('arrow',16)}</span></div></div>
+      <div class="card-meta"><span>${icon('users',15)} ${(typeof gameMode!=='undefined'&&gameMode==='duo')?'لاعبان':((typeof gameMode!=='undefined'&&gameMode==='multi')?'4 لاعبين':(g.teams?'2 / 4 لاعبين':g.sizes.join(' / ')+' لاعبين'))}</span><span class="go">${icon('arrow',16)}</span></div></div>
   </button>`;
 }
 function renderArenaList(){
@@ -269,26 +301,54 @@ function renderArenaList(){
 }
 function openArenaSetup(id){
   const g=AE.gameOf(id);if(!g)return;
+  const isDuo=(typeof gameMode!=='undefined'&&gameMode==='duo');
+  const isMulti=(typeof gameMode!=='undefined'&&gameMode==='multi');
+  const allowedSizes=g.teams?[2,4]:g.sizes;
   arenaSetup.game=id;
-  if(!g.sizes.includes(arenaSetup.total))arenaSetup.total=g.sizes[0];
-  if(arenaSetup.humans>arenaSetup.total)arenaSetup.humans=arenaSetup.total;
+  if(isDuo){
+    arenaSetup.total=2;arenaSetup.humans=2;
+  }else if(isMulti){
+    arenaSetup.total=4;arenaSetup.humans=4;
+  }else{
+    if(!allowedSizes.includes(arenaSetup.total))arenaSetup.total=allowedSizes[0];
+    arenaSetup.humans=1;
+  }
   const names=(typeof playerPrefs==='function'?playerPrefs().map(x=>x.name):arenaSetup.names);arenaSetup.names=names.slice();
+  const teamNote=g.teams?'عند اختيار 4 لاعبين يتم تقسيم الفرق بالتساوي (2 ضد 2)، وعند لاعبين (1 ضد 1).':'';
   openModal('arena-setup',`${modalHead(g.icon+' '+g.name)}
     <p class="subtle">${g.desc}</p>
     <form id="arenaForm" data-id="${id}">
-      <div class="family-player-fields">${[0,1,2,3].map(i=>`
-        <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
-          <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc(names[i])}" required></label>
-        </fieldset>`).join('')}</div>
-      <label class="field">عدد اللاعبين<select name="total">${g.sizes.map(s=>`<option value="${s}" ${s===arenaSetup.total?'selected':''}>${num(s)} لاعبين</option>`).join('')}</select></label>
-      <label class="field">اللاعبون البشر على هذا الجهاز<select name="humans">${[1,2,3,4].map(s=>`<option value="${s}" ${s===arenaSetup.humans?'selected':''}>${num(s)}</option>`).join('')}</select></label>
-      <label class="field">مستوى الحاسوب<select name="diff">${ARENA_DIFFS.map(([k,l])=>`<option value="${k}" ${k===arenaSetup.diff?'selected':''}>${l}</option>`).join('')}</select></label>
-      <p class="setup-note">الباقي حاسوب. المستوى الأسطوري أسرع وأدق من الصعب، والسهل أبطأ وأكثر أخطاءً.</p>
+      ${isMulti
+        ? `<div class="family-player-fields">${[0,1,2,3].map(i=>`
+            <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
+              <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc(names[i]||('لاعب '+(i+1)))}" required></label>
+            </fieldset>`).join('')}</div>
+           <input type="hidden" name="total" value="4">
+           <input type="hidden" name="humans" value="4">
+           <div class="field-static"><span>عدد اللاعبين</span><small>4 لاعبين (ثابت · دون روبوت)</small></div>
+           ${g.teams?'<p class="setup-note">يتم تقسيم الفرق بالتساوي تلقائياً (2 ضد 2).</p>':''}`
+        : isDuo
+        ? `<div class="family-player-fields">${[0,1].map(i=>`
+            <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
+              <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc(names[i]||('لاعب '+(i+1)))}" required></label>
+            </fieldset>`).join('')}</div>
+           <input type="hidden" name="total" value="2">
+           <input type="hidden" name="humans" value="2">
+           <div class="field-static"><span>عدد اللاعبين</span><small>لاعبان (ثابت · دون روبوت)</small></div>`
+        : `<div class="family-player-fields">
+            <fieldset class="player-editor"><legend>اسم اللاعب</legend>
+              <label class="field">الاسم<input name="p1" maxlength="18" value="${esc(names[0]||'لاعب 1')}" required></label>
+            </fieldset></div>
+           <input type="hidden" name="humans" value="1">
+           <div class="field-static"><span>اللاعبون البشر على هذا الجهاز</span><small>1 (ثابت)</small></div>
+           <label class="field">عدد اللاعبين (مع الروبوتات)<select name="total">${allowedSizes.map(s=>`<option value="${s}" ${s===arenaSetup.total?'selected':''}>${num(s)} لاعبين</option>`).join('')}</select></label>
+           <label class="field">مستوى الصعوبة<select name="diff">${ARENA_DIFFS.map(([k,l])=>`<option value="${k}" ${k===arenaSetup.diff?'selected':''}>${l}</option>`).join('')}</select></label>
+           ${teamNote?`<p class="setup-note">${teamNote}</p>`:'<p class="setup-note">باقي اللاعبين روبوتات حسب مستوى الصعوبة المختار.</p>'}`}
       <div class="modal-actions"><button class="primary" type="submit">ابدأ اللعب ${icon('arrow',17)}</button>
       <button class="secondary" type="button" data-action="close-modal">إلغاء</button></div>
     </form>`);
 }
-function arenaSlots(total,humans,names){
+function arenaSlots(total,humans,names,gameDef=null){
   const used=new Set();
   const skins=AE.SKINS.map(s=>s.id);
   const hats=AE.HATS.map(h=>h.id);
@@ -305,7 +365,7 @@ function arenaSlots(total,humans,names){
     /* لا يظهر لاعبان بنفس الشخصية في المباراة */
     if(used.has(skin))skin=[...FREE_SKINS,...skins].find(x=>!used.has(x))||skin;
     used.add(skin);
-    return {i,human:i<humans,name:i<humans?(names[i]||('لاعب '+(i+1))):bots[i%bots.length],skin,hat,trail,team:i};
+    return {i,human:i<humans,name:i<humans?(names[i]||('لاعب '+(i+1))):bots[i%bots.length],skin,hat,trail,team:gameDef?.teams?(i%2):i};
   });
 }
 let arenaRun=null,arenaCupMode=false;
@@ -319,7 +379,7 @@ function startArenaCup(id){
 function startArenaMatch(){
   const s=arenaSetup,g=AE.gameOf(s.game);
   const diff=(ARENA_DIFFS.find(d=>d[0]===s.diff)||ARENA_DIFFS[1])[2];
-  const slots=arenaSlots(s.total,s.humans,s.names);
+  const slots=arenaSlots(s.total,s.humans,s.names,g);
   const theme=AE.THEMES[Math.floor(Math.random()*AE.THEMES.length)].id;
   const game=AE.createGame(s.game,slots,diff,theme);
   arenaRun={game,slots,gameId:s.game,def:g,phase:'intro',pt:0,last:performance.now(),raf:0,lastCount:99,done:false};
@@ -328,7 +388,7 @@ function startArenaMatch(){
       <div class="arena-stage"><canvas id="arenaCanvas" width="960" height="540"></canvas>${arenaTouchOverlayHTML(slots,s.game)}</div>
     </section>`,'arena-play');
   bindArenaTouchOverlay();
-  AE.input.attach();AE.input.active=true;
+  if(typeof applyKeybindsToEngine==='function')applyKeybindsToEngine();AE.input.attach();AE.input.active=true;
   const cv=document.getElementById('arenaCanvas'),c=cv?.getContext('2d');
   if(!cv||!c){arenaRun=null;return;}
   const loop=now=>{
@@ -440,19 +500,39 @@ function clearLudoTimers(){
 }
 function renderLudoMenu(){
   clearLudoTimers();ludo=null;
-  show(`${head('لودو النجوم','لعبة لوحية مستقلة · حتى 4 لاعبين')}
+  const isDuo=(typeof gameMode!=='undefined'&&gameMode==='duo');
+  const isMulti=(typeof gameMode!=='undefined'&&gameMode==='multi');
+  const prefs=typeof playerPrefs==='function'?playerPrefs().map(x=>x.name):arenaSetup.names;
+  show(`${head('لودو النجوم',isMulti?'لعب جماعي · 4 لاعبين دون روبوت':(isDuo?'لعب ثنائي · لاعبان على نفس الجهاز':'لعب فردي · ضد الروبوتات'))}
     <section class="game-panel ludo-menu">
       <div class="ludo-menu-art">🎲</div>
-      <h2>اختر طريقة اللعب</h2>
+      <h2>${isMulti?'لودو لـ 4 لاعبين':(isDuo?'لودو للاعبين':'لودو فردي')}</h2>
       <p class="subtle">أخرج بـ 6 · خذ قطع الخصوم · الخانات ★ آمنة · ادخل البيت برقم دقيق · 6 = دور إضافي</p>
       <form id="ludoForm">
-        <label class="field">عدد اللاعبين<select name="total"><option value="2">2 لاعبين</option><option value="3">3 لاعبين</option><option value="4" selected>4 لاعبين</option></select></label>
-        <label class="field">اللاعبون البشر على هذا الجهاز<select name="humans"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
-        <label class="field">مستوى الحاسوب<select name="diff">${ARENA_DIFFS.map(([k,l])=>`<option value="${k}" ${k==='medium'?'selected':''}>${l}</option>`).join('')}</select></label>
-        <div class="family-player-fields">${[0,1,2,3].map(i=>`
-          <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
-            <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc((typeof playerPrefs==='function'?playerPrefs()[i]?.name:arenaSetup.names[i])||('لاعب '+(i+1)))}" required></label>
-          </fieldset>`).join('')}</div>
+        ${isMulti
+          ? `<input type="hidden" name="total" value="4">
+             <input type="hidden" name="humans" value="4">
+             <div class="field-static"><span>عدد اللاعبين</span><small>4 لاعبين (ثابت · دون حاسوب)</small></div>
+             <div class="family-player-fields">${[0,1,2,3].map(i=>`
+               <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
+                 <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc(prefs[i]||('لاعب '+(i+1)))}" required></label>
+               </fieldset>`).join('')}</div>`
+          : isDuo
+          ? `<input type="hidden" name="total" value="2">
+             <input type="hidden" name="humans" value="2">
+             <div class="field-static"><span>عدد اللاعبين</span><small>لاعبان (ثابت · دون حاسوب)</small></div>
+             <div class="family-player-fields">${[0,1].map(i=>`
+               <fieldset class="player-editor"><legend>اللاعب ${num(i+1)}</legend>
+                 <label class="field">الاسم<input name="p${i+1}" maxlength="18" value="${esc(prefs[i]||('لاعب '+(i+1)))}" required></label>
+               </fieldset>`).join('')}</div>`
+          : `<input type="hidden" name="humans" value="1">
+             <div class="field-static"><span>اللاعبون البشر على هذا الجهاز</span><small>1 (ثابت)</small></div>
+             <label class="field">عدد اللاعبين<select name="total"><option value="2">2 لاعبين</option><option value="3">3 لاعبين</option><option value="4" selected>4 لاعبين</option></select></label>
+             <label class="field">مستوى الصعوبة<select name="diff">${ARENA_DIFFS.map(([k,l])=>`<option value="${k}" ${k==='medium'?'selected':''}>${l}</option>`).join('')}</select></label>
+             <div class="family-player-fields">
+               <fieldset class="player-editor"><legend>اسم اللاعب</legend>
+                 <label class="field">الاسم<input name="p1" maxlength="18" value="${esc(prefs[0]||'لاعب 1')}" required></label>
+               </fieldset></div>`}
         <div class="modal-actions"><button class="primary" type="submit">ابدأ اللعب ${icon('arrow',17)}</button>
         <button class="secondary" type="button" data-action="home">رجوع</button></div>
       </form>
@@ -729,7 +809,7 @@ function arenaTouchOverlayHTML(slots, gameId){
         const jT = ((q.y0 + custom.joy.y * (q.y1 - q.y0)) * 100).toFixed(2);
         const aL = ((q.x0 + custom.act.x * (q.x1 - q.x0)) * 100).toFixed(2);
         const aT = ((q.y0 + custom.act.y * (q.y1 - q.y0)) * 100).toFixed(2);
-        return `<div class="at-custom-wrap" data-at-player="${s.i}" style="--pc:${c1}">
+        const _wm=(typeof gameMode!=='undefined'&&gameMode==='solo')?'solo-full':((typeof gameMode!=='undefined'&&gameMode==='duo')?'duo-half':'');return `<div class="at-custom-wrap ${_wm}" data-at-player="${s.i}" style="--pc:${c1}">
           <div class="at-joy-zone at-custom-joy" data-at-joy="${s.i}" style="left:${jL}%;top:${jT}%">
             <span class="at-tag">${esc(s.name)}</span>
             <div class="at-joy-ring"><div class="at-joy-knob"></div></div>
@@ -848,18 +928,43 @@ function mergeArenaTouchInputs(inps, slots){
 
 /* === v15: Per-player Mobile Touch Control Position Editor (clamped per quadrant) === */
 function touchQuadrantBounds(k){
-  // k=0: bottom-right (P1), k=1: bottom-left (P2), k=2: top-right (P3), k=3: top-left (P4)
+  const mode=(typeof gameMode!=='undefined'?gameMode:null);
+  if(mode==='solo'){
+    return {x0:0, x1:1, y0:0, y1:1, name:'الشاشة كاملة (حركة حرّة)'};
+  }
+  if(mode==='duo'){
+    if(k===0) return {x0:0.5, x1:1, y0:0, y1:1, name:'النصف الأيمن'};
+    return {x0:0, x1:0.5, y0:0, y1:1, name:'النصف الأيسر'};
+  }
+  // Fallback 4-player quadrants
   if(k===0) return {x0:0.5, x1:1, y0:0.5, y1:1, name:'أسفل يمين'};
   if(k===1) return {x0:0, x1:0.5, y0:0.5, y1:1, name:'أسفل يسار'};
   if(k===2) return {x0:0.5, x1:1, y0:0, y1:0.5, name:'أعلى يمين'};
   return {x0:0, x1:0.5, y0:0, y1:0.5, name:'أعلى يسار'};
 }
 function defaultTouchLayout(){
+  const mode=(typeof gameMode!=='undefined'?gameMode:null);
+  if(mode==='solo'){
+    return [
+      { joy:{x:0.84, y:0.76}, act:{x:0.16, y:0.76} },
+      { joy:{x:0.26, y:0.76}, act:{x:0.66, y:0.76} },
+      { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} },
+      { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }
+    ];
+  }
+  if(mode==='duo'){
+    return [
+      { joy:{x:0.72, y:0.76}, act:{x:0.30, y:0.76} }, // P1 right half
+      { joy:{x:0.28, y:0.76}, act:{x:0.70, y:0.76} }, // P2 left half
+      { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} },
+      { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }
+    ];
+  }
   return [
-    { joy:{x:0.74, y:0.68}, act:{x:0.34, y:0.68} }, // P1 bottom-right
-    { joy:{x:0.26, y:0.68}, act:{x:0.66, y:0.68} }, // P2 bottom-left
-    { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} }, // P3 top-right
-    { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }  // P4 top-left
+    { joy:{x:0.74, y:0.68}, act:{x:0.34, y:0.68} },
+    { joy:{x:0.26, y:0.68}, act:{x:0.66, y:0.68} },
+    { joy:{x:0.74, y:0.32}, act:{x:0.34, y:0.32} },
+    { joy:{x:0.26, y:0.32}, act:{x:0.66, y:0.32} }
   ];
 }
 function getTouchLayoutCopy(){
@@ -896,14 +1001,19 @@ function openTouchEditor(){
   const prev = document.getElementById('touchEditorOverlay');
   if(prev) prev.remove();
   const draft = getTouchLayoutCopy();
-  const names = (typeof saved!=='undefined' && Array.isArray(saved.names) && saved.names.length===4)
-    ? saved.names : ['لاعب 1','لاعب 2','لاعب 3','لاعب 4'];
+  const mode = (typeof gameMode!=='undefined'?gameMode:null);
+  const slotList = mode==='solo' ? [0] : (mode==='duo' ? [0,1] : [0,1,2,3]);
+  const names = (typeof playerPrefs==='function') ? playerPrefs().map(x=>x.name) : ['لاعب 1','لاعب 2','لاعب 3','لاعب 4'];
+  const subTxt = mode==='solo'
+    ? 'حرك العصا وزر الاندفاع في أي مكان على الشاشة دون حاجز'
+    : (mode==='duo' ? 'الشاشة مقسومة إلى نصفين: اسحب أزرار كل لاعب داخل نصفه الخاص' : 'اسحب كل عصا وزر داخل حدود لاعبه فقط');
+  const qClass = mode==='solo' ? 'solo-full' : (mode==='duo' ? 'duo-half' : '');
   const el = document.createElement('div');
   el.id = 'touchEditorOverlay';
   el.className = 'touch-editor-overlay';
   el.innerHTML = `
     <div class="te-bar">
-      <div class="te-title">🎮 تخصيص أماكن التحكم للجوال <small>اسحب كل عصا وزر داخل حدود لاعبه فقط</small></div>
+      <div class="te-title">🎮 تخصيص أماكن التحكم <small>${subTxt}</small></div>
       <div class="te-btns">
         <button type="button" class="secondary" id="teResetBtn">إرجاع الافتراضي</button>
         <button type="button" class="secondary" id="teCancelBtn">إلغاء</button>
@@ -911,12 +1021,12 @@ function openTouchEditor(){
       </div>
     </div>
     <div class="te-stage" id="teStage">
-      ${[0,1,2,3].map(k=>{
+      ${slotList.map(k=>{
         const q = touchQuadrantBounds(k);
         const [c1] = playerColors(k);
         const styleQ = `left:${q.x0*100}%;top:${q.y0*100}%;width:${(q.x1-q.x0)*100}%;height:${(q.y1-q.y0)*100}%;--pc:${c1}`;
         const j = draft[k].joy, a = draft[k].act;
-        return `<div class="te-quad" data-q="${k}" style="${styleQ}">
+        return `<div class="te-quad ${qClass}" data-q="${k}" style="${styleQ}">
           <span class="te-q-label">${esc(names[k]||('لاعب '+(k+1)))} · ${q.name}</span>
           <div class="te-item te-joy" data-te-player="${k}" data-te-part="joy" style="left:${j.x*100}%;top:${j.y*100}%">
             <div class="te-joy-ring"><div class="te-joy-knob"></div></div>
@@ -967,7 +1077,7 @@ function openTouchEditor(){
 
   document.getElementById('teResetBtn').addEventListener('click', ()=>{
     const def = defaultTouchLayout();
-    for(let k=0;k<4;k++){
+    for(const k of slotList){
       draft[k] = { joy:{...def[k].joy}, act:{...def[k].act} };
       const jEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="joy"]`);
       const aEl = el.querySelector(`.te-item[data-te-player="${k}"][data-te-part="act"]`);

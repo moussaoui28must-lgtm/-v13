@@ -102,7 +102,7 @@ function countdown(){
   game={phase:'countdown',start:now,end:now+3000,phaseEnd:now+3000,countPlayed:3,players:[]};
   show(`${head(current.name,'',true)}${scoreStrip()}<section class="result-panel">
     <div class="countdown-art" style="--tile:${current.tile};--tile-ink:${current.ink}">${gameArt(current.id)}</div>
-    <h2>استعدا!</h2><div id="countNumber" class="count-number">3</div><p>${current.rule}</p></section>`,'countdown');
+    <h2>${sessionPlayerCount()===1?'استعد!':'استعدا!'}</h2><div id="countNumber" class="count-number">3</div><p>${current.rule}</p></section>`,'countdown');
   soundCue('countdown');ticker=setInterval(tick,32);
 }
 function hitButton(i,value,label,cls='option',extra=''){
@@ -117,7 +117,7 @@ function keyboardHint(id){
   return 'اللاعب 1: 1–9 · 2: Q W E A S D Z X C · 3: U I O P [ ] \\ ; \' · 4: Z X C V B N M , .';
 }
 function renderPlay(){
-  const n=game.players.length, cls=n===2?'two':n===3?'three':'four';
+  const n=game.players.length, cls=n===1?'one':n===2?'two':n===3?'three':'four';
   const sub=session.mode==='tournament'?`${cupById(session.cup)?.name||'الكأس'} · الجولة ${num(session.round+1)} ${session.goal?`· الهدف ${num(session.goal)} فوز`:`من ${num(session.total)}`}`:'';
   show(`<section class="game-panel game-fullbleed">
     <div class="timer" aria-label="تقدم الجولة"><div id="timerFill" class="timer-fill"></div></div>
@@ -287,21 +287,21 @@ function handleHit(i,value){
   if(id==='tap')p.score+=p.boost?2:1;
   else if(id==='math'||id==='color'){
     if(!p.question.opts.includes(value))return;
-    const ok=value===p.question.answer;if(ok)p.score+=10;
-    p.feedback=ok?'صحيح +10':'إجابة غير صحيحة';sound=ok?650:260;p.idx++;
+    const ok=value===p.question.answer;if(ok)p.score+=10;else p.score=Math.max(0,p.score-2);
+    p.feedback=ok?'صحيح +10':'إجابة خاطئة -2';sound=ok?650:260;p.idx++;
     p.question=freshTask(p,()=>makeQuestion(id,p.rand,p.idx),questionKey);
   }else if(id==='order'){
     if(value<p.next||value>9)return;
     if(value===p.next){p.score+=10;p.next++;p.feedback='صحيح';
       if(p.next>9){p.next=1;p.stage++;p.order=freshTask(p,()=>shuffle([1,2,3,4,5,6,7,8,9],p.rand));p.feedback='لوحة جديدة';}}
-    else{p.feedback='اختر الرقم '+num(p.next)+' أولاً';sound=260;}
+    else{p.score=Math.max(0,p.score-2);p.feedback='خطأ -2 · اختر الرقم '+num(p.next)+' أولاً';sound=260;}
   }else if(id==='memory'){
     if(p.mPhase!=='select'||value<0||value>8||p.chosen.has(value)||p.wrong.has(value))return;
     if(p.pattern.includes(value)){p.chosen.add(value);p.score+=10;p.feedback='صحيح +10';
       if(p.chosen.size===p.pattern.length){p.mPhase='rest';p.phaseEnd=now+550;p.feedback='أحسنت!';}}
-    else{p.wrong.add(value);p.score=Math.max(0,p.score-5);p.feedback='مربع غير مطابق';sound=260;}
+    else{p.wrong.add(value);p.score=Math.max(0,p.score-2);p.feedback='خطأ -2 · مربع غير مطابق';sound=260;}
   }else if(id==='reaction'){
-    if(p.rPhase==='wait'){p.feedback='مبكر جداً · 0';sound=260;}
+    if(p.rPhase==='wait'){p.score=Math.max(0,p.score-2);p.feedback='مبكر جداً · -2';sound=260;}
     else if(p.rPhase==='go'){const pts=Math.max(10,100-Math.floor((now-p.goAt)/10));p.score+=pts;p.feedback='+'+num(pts);sound=700;}
     else return;
     p.rPhase='rest';p.phaseEnd=now+650;
@@ -323,7 +323,7 @@ function handleHit(i,value){
     else{
       const q=p.puzzle,total=[...p.pieces].reduce((n,k)=>n+q.pieces[k],0);
       if(total===q.target){const pts=100-p.mistakes*20;p.score+=pts;p.stage++;p.mistakes=0;p.pieces.clear();p.puzzle=freshTask(p,()=>makeSum(p.rand));p.feedback='صحيح +'+num(pts);}
-      else{p.mistakes++;p.pieces.clear();p.feedback='المجموع غير مطابق · '+num(p.mistakes)+' من 3';sound=260;
+      else{p.mistakes++;p.score=Math.max(0,p.score-2);p.pieces.clear();p.feedback='المجموع غير مطابق -2 · '+num(p.mistakes)+' من 3';sound=260;
         if(p.mistakes>=3){p.stage++;p.mistakes=0;p.puzzle=freshTask(p,()=>makeSum(p.rand));p.feedback='لغز جديد';}}
     }
   }else if(id==='mosaic'){
